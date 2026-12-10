@@ -1,0 +1,2485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneView Metrics &amp; Method Guide</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23eb6834%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22Arial%22 font-weight=%22800%22 font-size=%2214%22 fill=%22white%22 text-anchor=%22middle%22%3E1V%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+  :root{
+    color-scheme:light;
+    --page:#f4f2ee; --surface:#fbfaf7; --surface-2:#efece5; --surface-3:#e7e3da;
+    --ink:#161513; --ink-2:#4c4942; --muted:#8a867d;
+    --grid:#e2ded4; --border:rgba(22,21,19,0.12);
+    --accent:#eb6834; --accent-wash:rgba(235,104,52,0.11);
+    /* exact tokens from OneView_Dashboard_Prototype.html, kept in sync so this guide's swatches never
+       drift from what the dashboard itself actually renders */
+    --email:#4F6B95; --push:#DE6B2E; --sms:#168A72; --inapp:#CC8F30; --promo:#EC9868; --spend:#a1592e;
+    --good:#0a9d3f; --good-ink:#067a30; --warning:#c97600; --warn-ink:#946000; --critical:#c2352f;
+    --shadow:0 1px 2px rgba(22,21,19,0.05),0 6px 22px rgba(22,21,19,0.05);
+    --fdisp:"Archivo",system-ui,sans-serif; --fserif:"Newsreader",Georgia,serif;
+    --fmono:"IBM Plex Mono",ui-monospace,Menlo,monospace; --fbody:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --page:#0e0d0c; --surface:#1a1917; --surface-2:#161513; --surface-3:#222019;
+    --ink:#f6f4ef; --ink-2:#c6c1b6; --muted:#928e84; --grid:#2b2925; --border:rgba(246,244,239,0.13);
+    --accent:#f0754a; --accent-wash:rgba(240,117,74,0.15);
+    --email:#8CA3C4; --push:#E8935F; --sms:#2FC5A4; --inapp:#DFAA4E; --promo:#F0B589; --spend:#d99566;
+    --good:#28b457; --good-ink:#54cf7e; --warning:#f0ab2e; --warn-ink:#f0ab2e; --critical:#ec6a6a;
+    --shadow:0 1px 2px rgba(0,0,0,.5),0 8px 26px rgba(0,0,0,.4);
+  }}
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --page:#0e0d0c; --surface:#1a1917; --surface-2:#161513; --surface-3:#222019;
+    --ink:#f6f4ef; --ink-2:#c6c1b6; --muted:#928e84; --grid:#2b2925; --border:rgba(246,244,239,0.13);
+    --accent:#f0754a; --accent-wash:rgba(240,117,74,0.15);
+    --email:#8CA3C4; --push:#E8935F; --sms:#2FC5A4; --inapp:#DFAA4E; --promo:#F0B589; --spend:#d99566;
+    --good:#28b457; --good-ink:#54cf7e; --warning:#f0ab2e; --warn-ink:#f0ab2e; --critical:#ec6a6a;
+    --shadow:0 1px 2px rgba(0,0,0,.5),0 8px 26px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;} @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+  body{ margin:0; background:var(--page); color:var(--ink); font-family:var(--fbody); font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased; }
+  .wrap{ max-width:1100px; margin:0 auto; padding:0 24px; display:grid; grid-template-columns:220px 1fr; gap:40px; }
+  @media (max-width:880px){ .wrap{ grid-template-columns:1fr; } .toc{ position:static !important; height:auto !important; } }
+  h1,h2,h3,h4{ font-family:var(--fdisp); margin:0; letter-spacing:-0.01em; text-wrap:balance; }
+  .num{ font-family:var(--fmono); font-variant-numeric:tabular-nums; }
+  code{ font-family:var(--fmono); font-size:.86em; background:var(--surface-2); border:1px solid var(--border); border-radius:4px; padding:1px 5px; }
+  a{ color:var(--accent); }
+  ::selection{ background:var(--accent-wash); }
+
+  header.hero{ grid-column:1 / -1; padding:26px 0 30px; border-bottom:2px solid var(--ink); margin-bottom:8px; }
+  .hero .mark{ display:inline-flex; align-items:center; gap:10px; font-family:var(--fdisp); font-weight:800; font-size:14px; color:var(--accent); text-transform:uppercase; letter-spacing:.06em; }
+  .hero .mark .sq{ width:26px; height:26px; border-radius:7px; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; }
+  .hero h1{ font-size:clamp(30px,5vw,46px); margin:16px 0 0; line-height:1.05; }
+  .hero .lede{ font-family:var(--fserif); font-size:19px; color:var(--ink-2); margin-top:14px; max-width:62ch; line-height:1.5; }
+  .hero .meta{ margin-top:18px; font-size:12.5px; color:var(--muted); display:flex; gap:18px; flex-wrap:wrap; }
+  .hero .meta b{ color:var(--ink); }
+
+  .toc{ position:sticky; top:20px; align-self:start; height:calc(100vh - 40px); overflow:auto; padding-top:30px; font-size:12.5px; }
+  .toc .lab{ font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:700; margin:14px 0 6px; }
+  .toc a{ display:block; padding:3px 0; color:var(--ink-2); text-decoration:none; border-left:2px solid transparent; padding-left:10px; margin-left:-2px; }
+  .toc a:hover{ color:var(--ink); }
+  .toc a.on{ color:var(--accent); border-left-color:var(--accent); font-weight:600; }
+
+  main{ padding:30px 0 80px; min-width:0; }
+  section{ scroll-margin-top:20px; margin-bottom:44px; }
+  section > h2{ font-size:25px; padding-bottom:10px; border-bottom:1px solid var(--border); display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  section > h2 .n{ color:var(--accent); font-size:16px; vertical-align:middle; }
+  section > h2 .ws{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); background:var(--surface-2); border:1px solid var(--border); border-radius:6px; padding:3px 8px; margin-left:auto; }
+  h3{ font-size:16px; margin:26px 0 8px; }
+  p{ margin:10px 0; max-width:70ch; }
+  .kick{ font-family:var(--fdisp); font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  .rqtags{ display:flex; gap:5px; flex-wrap:wrap; margin:10px 0; }
+  .rq{ font-size:10.5px; font-weight:700; color:var(--accent); background:var(--accent-wash); padding:3px 8px; border-radius:5px; }
+  .rq.req{ color:var(--email); background:color-mix(in oklab,var(--email) 14%,transparent); }
+
+  .why{ display:grid; grid-template-columns:26px 1fr; gap:12px; background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:0 11px 11px 0; padding:14px 16px; margin:14px 0; box-shadow:var(--shadow); }
+  .why .q{ width:22px; height:22px; border-radius:50%; background:var(--accent); color:#fff; font-family:var(--fdisp); font-weight:800; display:flex; align-items:center; justify-content:center; font-size:12px; }
+  .why p{ margin:0; font-size:13.5px; } .why p + p{ margin-top:8px; }
+
+  table{ width:100%; border-collapse:collapse; font-size:13px; margin:14px 0; }
+  th{ text-align:left; font-family:var(--fdisp); font-size:10.5px; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); font-weight:700; padding:0 10px 8px; border-bottom:1.5px solid var(--border); }
+  td{ padding:9px 10px; border-bottom:1px solid var(--grid); color:var(--ink-2); vertical-align:top; }
+  td.strong{ color:var(--ink); font-weight:600; }
+  tr:last-child td{ border-bottom:none; }
+  .tablewrap{ overflow-x:auto; border:1px solid var(--border); border-radius:11px; padding:6px 8px; background:var(--surface); box-shadow:var(--shadow); }
+  .f{ font-family:var(--fmono); font-size:11.5px; color:var(--ink); background:var(--surface-2); border-radius:5px; padding:2px 6px; display:inline-block; }
+
+  .callout{ display:grid; grid-template-columns:22px 1fr; gap:11px; padding:13px 15px; border-radius:11px; margin:14px 0; font-size:13px; background:color-mix(in oklab,var(--warning) 10%,var(--surface)); border:1px solid color-mix(in oklab,var(--warning) 30%,var(--border)); }
+  .callout.info{ background:color-mix(in oklab,var(--email) 8%,var(--surface)); border-color:color-mix(in oklab,var(--email) 26%,var(--border)); }
+  .callout.crit{ background:color-mix(in oklab,var(--critical) 8%,var(--surface)); border-color:color-mix(in oklab,var(--critical) 28%,var(--border)); }
+  .callout.good{ background:color-mix(in oklab,var(--good) 9%,var(--surface)); border-color:color-mix(in oklab,var(--good) 28%,var(--border)); }
+  .callout b{ display:block; margin-bottom:2px; }
+  .callout p{ margin:0; }
+
+  .pill{ display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:99px; white-space:nowrap; }
+  .pill.mod{ color:var(--warn-ink); background:color-mix(in oklab,var(--warning) 18%,transparent); }
+  .pill.act{ color:var(--good-ink); background:color-mix(in oklab,var(--good) 15%,transparent); }
+  .pill.crit{ color:var(--critical); background:color-mix(in oklab,var(--critical) 15%,transparent); }
+  .pill.spend{ color:var(--spend); background:color-mix(in oklab,var(--spend) 16%,transparent); }
+  .swatch{ display:inline-flex; align-items:center; gap:6px; font-weight:600; }
+  .swatch i{ width:9px; height:9px; border-radius:3px; display:inline-block; }
+
+  ul.tight{ margin:8px 0; padding-left:20px; } ul.tight li{ margin:6px 0; max-width:68ch; }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media(max-width:880px){ .grid2{ grid-template-columns:1fr; } }
+  .chip{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:6px; background:var(--surface-2); border:1px solid var(--border); }
+  .foot{ position:relative; z-index:2; background:var(--page); grid-column:1 / -1; border-top:1px solid var(--border); padding:22px 0 50px; font-size:12px; color:var(--muted); line-height:1.7; }
+  .theme-btn{ position:fixed; top:14px; right:14px; z-index:10; font-family:var(--fdisp); font-size:12px; font-weight:700; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:7px 11px; cursor:pointer; color:var(--ink); box-shadow:var(--shadow); }
+
+
+  details.refd{ background:var(--surface); border:1px solid var(--border); border-radius:11px; margin:10px 0; box-shadow:var(--shadow); }
+  details.refd > summary{ cursor:pointer; padding:12px 16px; font-family:var(--fdisp); font-weight:700; font-size:14.5px; list-style:none; display:flex; gap:10px; align-items:baseline; }
+  details.refd > summary::-webkit-details-marker{ display:none; }
+  details.refd > summary::before{ content:"+"; color:var(--accent); font-weight:800; width:12px; flex:none; }
+  details.refd[open] > summary::before{ content:"-"; }
+  details.refd > summary:hover{ color:var(--accent); }
+  .refbody{ padding:0 16px 14px; }
+  .refbody p, .refbody li{ font-size:14px; }
+  .refbody h4{ font-size:14px; margin:20px 0 6px; }
+  .refbody blockquote{ margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); background:var(--surface-2); border-radius:0 8px 8px 0; font-size:13.5px; }
+  .refbody blockquote p{ margin:4px 0; }
+  .tablewrap caption{ caption-side:top; text-align:left; font-family:var(--fdisp); font-size:12px; font-weight:700; color:var(--ink-2); padding:6px 4px 10px; }
+  #ref-intro p{ max-width:70ch; }
+  .topnav{ grid-column:1 / -1; display:flex; gap:8px; flex-wrap:wrap; padding:18px 120px 0 0; font-size:12.5px; }
+  .topnav a{ color:var(--ink-2); text-decoration:none; border:1px solid var(--border); border-radius:8px; padding:5px 10px; background:var(--surface); }
+  .topnav a:hover{ border-color:var(--accent); color:var(--ink); }
+  td.see{ min-width:150px; }
+  td.see a{ display:inline-block; font-family:var(--fmono); font-size:11px; font-weight:600; text-decoration:none; color:var(--ink); background:var(--surface-2); border:1px solid var(--border); border-radius:5px; padding:1px 6px; margin:0 3px 4px 0; }
+  td.see a:hover{ border-color:var(--accent); }
+  td.see a.live{ color:#fff; background:var(--accent); border-color:var(--accent); }
+  @media (max-width:640px){
+    table.screens thead{ display:none; }
+    table.screens tr{ display:block; border-bottom:1px solid var(--grid); padding:8px 0; }
+    table.screens tr:last-child{ border-bottom:none; }
+    table.screens td{ display:block; border:none; padding:3px 8px; }
+    table.screens td:nth-child(2){ font-size:11.5px; color:var(--muted); }
+  }
+</style>
+</head>
+<body>
+<button class="theme-btn" id="themeBtn">◐ Theme</button>
+<div class="wrap">
+
+  <nav class="topnav" aria-label="OneView pages">
+    <a href="./">← OneView home</a>
+    <a href="walkthrough/">Annotated walkthrough</a>
+    <a href="OneView_Dashboard_Prototype.html">Open the dashboard</a>
+  </nav>
+
+  <header class="hero">
+    <div class="mark"><span class="sq">1V</span> OneView | Metrics &amp; Method Guide</div>
+    <h1>How OneView's numbers are defined, judged and sourced</h1>
+    <p class="lede">The reference companion to the OneView dashboard. The annotated walkthrough shows what is on each screen; this guide explains the rules behind those screens: how each metric is calculated, how a campaign is judged Above, At or Below its benchmark, where every figure comes from, what is measured and what is modelled, and which DiDi requirement each screen answers.</p>
+    <div class="meta">
+      <span><b>Project</b> DiDi ANZ Campaign Reporting Framework | Final dashboard (October 2026)</span>
+      <span><b>Data</b> RMIT-supplied DiDi dataset, 1 Jul 2025 - 13 Aug 2026 (409 days)</span>
+      <span><b>Team</b> 8 | RMIT ISYS3303</span>
+    </div>
+  </header>
+
+  <nav class="toc" id="toc" aria-label="Contents">
+    <a href="#start">Which page to use</a>
+    <div class="lab">The rules</div>
+    <a href="#read">1. How to read OneView</a>
+    <a href="#dictionary">2. Metric &amp; status dictionary</a>
+    <a href="#benchmark">3. Like-for-like benchmarks</a>
+    <a href="#tags">4. Campaign tags &amp; activities</a>
+    <div class="lab">The data</div>
+    <a href="#provenance">5. Sources &amp; data quality</a>
+    <a href="#modelled">6. Actual vs modelled</a>
+    <a href="#model">7. One template for every campaign</a>
+    <div class="lab">The map</div>
+    <a href="#screens">8. Screen index</a>
+    <a href="#mapping">9. Brief &amp; requirements map</a>
+<div class="lab">Technical reference (Appendices D and E)</div>
+<a href="#ref-asks">10. How the models answer DiDi&#x27;s asks</a>
+<a href="#ref-data">11. Data foundation</a>
+<a href="#ref-metrics">12. Metric dictionary</a>
+<a href="#ref-status">13. Status and classification models</a>
+<a href="#ref-benchmark">14. Like-for-like benchmark engine</a>
+<a href="#ref-taxonomy">15. Taxonomy and auto-tagger</a>
+<a href="#ref-trend">16. Trend and diagnostics</a>
+<a href="#ref-commercial">17. Commercial layer: actual, modelled, assumed</a>
+<a href="#ref-insights">18. Top performer insights and export</a>
+<a href="#ref-quality">19. Data quality, parameters and limits</a>
+<a href="#ref-phase4">20. Designed, not built: Phase 4 models</a>
+<a href="#ref-glossary">21. Glossary and references</a>
+  </nav>
+
+  <main>
+
+    <section id="start">
+      <h2>Which page to use</h2>
+      <div class="tablewrap"><table>
+        <tr><td class="strong" style="width:190px"><a href="walkthrough/">Annotated walkthrough</a></td><td><b>Start here.</b> Every screen with numbered notes, and a <em>Try it live</em> mode that opens the same screen in the dashboard.</td></tr>
+        <tr><td class="strong"><a href="OneView_Dashboard_Prototype.html">OneView dashboard</a></td><td>Explore on your own: the Dashboard workspace and the CRDA Control Panel, running on the RMIT-supplied extract.</td></tr>
+        <tr><td class="strong">This guide</td><td>Look up a rule: a metric's formula, how a status is decided, where a figure comes from, or which requirement a screen answers. Each screen is listed once in the <a href="#screens">Screen index</a>, with links to its walkthrough notes.</td></tr>
+        <tr><td class="strong"><a href="#ref-intro">Technical reference (report Appendices D and E)</a></td><td>For analysts: every formula, model, parameter and limit behind the dashboard (the report's Appendix D), in twelve packages that open on demand.</td></tr>
+      </table></div>
+    </section>
+
+    <!-- 1 -->
+    <section id="read">
+      <h2><span class="n">1</span>How to read OneView</h2>
+      <p><strong>OneView has two workspaces, switched at the top left.</strong> <span class="chip">Dashboard</span> is what a marketing or operations analyst reads every day: four pages behind one left rail and one sticky filter bar. <span class="chip">Control Panel</span> is where the same team configures and monitors the CRDA pipeline that feeds it: four more pages with their own rail. Each workspace is one continuous page; picking a rail item scrolls to that section, and the filter bar stays visible.</p>
+      <div class="tablewrap"><table>
+        <tr><td class="strong" style="width:160px">Dashboard</td><td>Overview → Channel Performance → Campaign Explorer → Audience &amp; Market. Every figure follows the Market / Channel / Period / Date bar, the campaign search and the <b>Campaign tags</b> row, and reconciles to the same rows however it is sliced. A campaign, or a comparison of several, opens in one pop-up.</td></tr>
+        <tr><td class="strong">Control Panel</td><td>Create Workflow → Configure → History &amp; Logs → Reporting Model. It runs and monitors the pipeline and never edits a data row. Thresholds and the rate card set in Configure apply to the Dashboard straight away.</td></tr>
+      </table></div>
+      <div class="why"><div class="q">?</div><div>
+        <p><b>Why a Control Panel sits inside a dashboard.</b> DiDi already has charts. The problem in the brief is that campaign data sits in separate systems and is stitched together by hand every period. <b>C</b>ampaign <b>R</b>eporting <b>D</b>ata <b>A</b>utomation (CRDA) is what makes the numbers consolidated, repeatable and auditable, so OneView shows both halves of the solution.</p>
+      </div></div>
+
+      <h3>Period changes what a headline means</h3>
+      <p>Market and Channel narrow which rows count (Channel is multi-select; pick none and it reads "All"). Period sets the bucket (Hourly, Daily, Weekly, Monthly, Quarterly, Year-on-year, Weekday) and Date sets the calendar range. Once any Period other than "All" is chosen, every headline KPI becomes an <b>average per bucket</b> rather than a range total, and each card says so ("Avg per week."). The headline is the mean of the same series the card's sparkline draws; the sparkline's reference line switches to the median when the data are skewed. Daily, Weekly and Hourly charts show the most recent 90 calendar days and scroll sideways when a wider range holds more bars.</p>
+      <div class="callout info"><div>i</div><div><b>Why Email reads "(ALL-TIME)" once a Period is chosen.</b><p>Email's time series in this extract carry opens, not clicks, at every grain, Daily included. Averaging opens as if they were clicks would hugely overstate Email's click efficiency, so Email's channel card shows its real whole-extract click figures (185K clicks) and labels them "(all-time)", and Email is left out of period-scoped contribution.</p></div></div>
+
+      <h3>Two rules that hold everywhere</h3>
+      <ul class="tight">
+        <li><b>A gap is not a zero.</b> A day with no source row is drawn as a gap (SMS has 36 such days of 409), never as a zero bar. A combined multi-channel total may count a missing channel-day as zero, because that channel really contributed nothing that day; a single channel's own chart never does.</li>
+        <li><b>A dash, not a guess.</b> A figure the data cannot support shows <code>—</code>, and hovering it says which field is missing.</li>
+      </ul>
+    </section>
+
+    <!-- 2 -->
+    <section id="dictionary">
+      <h2><span class="n">2</span>Metric &amp; status dictionary</h2>
+      <p>The dashboard's <code>ⓘ</code> tooltips show each definition where it is used; this table lists them all. Denominators are event counts unless marked <code>uv</code> (unique users or views).</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Metric</th><th>Formula</th><th>Why this definition</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">Email open rate</td><td><span class="f">opened ÷ delivered</span></td><td>Email's rate in every time series. Real email clicks exist only as a whole-extract total (185K).</td></tr>
+          <tr><td class="strong">Push CTR</td><td><span class="f">clicked ÷ shown</span></td><td>"Shown", not "arrived": a notification can only be clicked once it is seen.</td></tr>
+          <tr><td class="strong">SMS link CTR</td><td><span class="f">link clicks ÷ messages containing a link</span></td><td>Only SMS with a link can be clicked, so plain SMS are left out of the denominator.</td></tr>
+          <tr><td class="strong">In-app CTR</td><td><span class="f">click_pv ÷ show_pv</span></td><td>Page-view click rate; <code>uv</code> variants measure unique reach instead.</td></tr>
+          <tr><td class="strong">Promo usage rate</td><td><span class="f">usage ÷ redemptions × 100</span></td><td>DiDi's own "usage rate". A value above 100% is impossible, so it is flagged (6 codes are), not shown as-is.</td></tr>
+          <tr><td class="strong">Reach (Overview)</td><td><span class="f">email delivered + push shown + SMS with a link + in-app impressions</span></td><td>Each channel's own exposure: a push only counts once shown, an SMS only once it carries a link.</td></tr>
+          <tr><td class="strong">Engage (Overview)</td><td><span class="f">email opens + push clicks + SMS link clicks + in-app clicks</span></td><td>Each channel's own engagement event; email contributes opens because that is what its series record.</td></tr>
+          <tr><td class="strong">Funnel arrows</td><td><span class="f">engagements per 100 exposures, redemptions per 100 engagements</span></td><td>Ratios of channel totals. The sources share no rider ID, so they are not the same riders moving from one stage to the next.</td></tr>
+          <tr><td class="strong">Efficiency index</td><td><span class="f">channel rate ÷ portfolio rate</span></td><td>1.00× means exactly at the portfolio benchmark for that metric.</td></tr>
+          <tr><td class="strong">Contribution</td><td><span class="f">channel clicks ÷ clicks of all click-based channels</span></td><td>Leaves out any channel currently measured on opens rather than clicks (see Email above).</td></tr>
+          <tr><td class="strong">"Avg per …" headline</td><td><span class="f">mean of the bucketed series behind the card's sparkline</span></td><td>Becomes the headline as soon as a Period other than "All" is chosen; same series, same maths.</td></tr>
+          <tr><td class="strong">Reach (activity)</td><td><span class="f">delivered email + push + SMS + in-app impressions</span></td><td>The scale of one activity across every channel it used.</td></tr>
+          <tr><td class="strong">Engagement index</td><td><span class="f">engagement rate ÷ benchmark</span></td><td>1.00× means exactly at the median (or P75) of comparable activities on the same lead channel and placement (§3).</td></tr>
+          <tr><td class="strong">Conversion index</td><td><span class="f">usage rate ÷ benchmark of comparable codes</span></td><td>Judged separately from engagement: a 50%-off push can win on clicks while a 10% code wins on rides.</td></tr>
+          <tr><td class="strong">Rides per 1,000 reached</td><td><span class="f">rides ÷ reach × 1,000</span></td><td>End-to-end yield of an activity's reach; only where it carries a promo code.</td></tr>
+          <tr><td class="strong">Usage per 1% off</td><td><span class="f">usage rate ÷ offer %</span></td><td>Compares a 10% code with a 50% one fairly. Needs the offer %, which only 7 codes state.</td></tr>
+          <tr><td class="strong">Modelled discount cost</td><td><span class="f">redemptions × subsidy</span> <span class="pill mod">modelled</span></td><td>No cost field exists; the subsidy is an editable Configure assumption (A$6.00).</td></tr>
+          <tr><td class="strong">Modelled ROI</td><td><span class="f">(margin − subsidy) ÷ subsidy</span> <span class="pill mod">modelled</span></td><td>A fixed ratio set by the rate card, so it does not move with volume or Period.</td></tr>
+          <tr><td class="strong">Cost per used ride</td><td><span class="f">redemptions × subsidy ÷ rides</span> <span class="pill mod">modelled</span></td><td>Uses the same subsidy as the rate card.</td></tr>
+          <tr><td class="strong">Budget spent</td><td><span class="f">redemptions in the period × subsidy</span> <span class="pill mod">modelled</span></td><td>Replaced by the real figure once actual spend is entered in Configure.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Six status labels, one meaning each</h3>
+      <p>Campaign Explorer's register and the campaign pop-up use these six labels; hovering a pill shows the rule that produced it.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Label</th><th>Colour</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">Star</td><td><span class="pill act">green</span></td><td>Above the configured rate threshold, at or above median volume.</td></tr>
+          <tr><td class="strong">Healthy</td><td><span class="pill act">green</span></td><td>Within the healthy range for its type; nothing flagged.</td></tr>
+          <tr><td class="strong">Review</td><td><span class="pill mod">amber</span></td><td>Below the configured rate threshold, or reaching well without converting that reach efficiently.</td></tr>
+          <tr><td class="strong">Anomaly</td><td><span class="pill crit">red</span></td><td>A figure outside a plausible range (for example usage above 100% of redemptions), held for manual review and never auto-corrected.</td></tr>
+          <tr><td class="strong">Low coverage</td><td><span class="pill mod">amber</span></td><td>Real but thinly represented in this extract (for example New Zealand).</td></tr>
+          <tr><td class="strong">Data limited</td><td><span class="pill">grey</span></td><td>A field this classification needs is not available for this row.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Four quadrants, one rule, two charts</h3>
+      <p>The Push canvas and Promo code charts on Campaign Explorer share one rule: volume (log scale, against the median of the points currently plotted) and rate (against the "Star" threshold set in Configure). Volumes span three orders of magnitude, hence the log scale, and the median line recomputes whenever the filters change what is plotted.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Quadrant</th><th>Position</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td class="strong"><span class="swatch"><i style="background:var(--good)"></i>Star</span></td><td>top right</td><td>Volume ≥ median, rate ≥ threshold</td></tr>
+          <tr><td class="strong"><span class="swatch"><i style="background:var(--warning)"></i>Hidden gem</span></td><td>top left</td><td>Volume &lt; median, rate ≥ threshold</td></tr>
+          <tr><td class="strong"><span class="swatch"><i style="background:var(--spend)"></i>Targeted spend</span></td><td>bottom right</td><td>Volume ≥ median, rate &lt; threshold: reach without matching efficiency</td></tr>
+          <tr><td class="strong"><span class="swatch"><i style="background:var(--critical)"></i>Needs attention</span></td><td>bottom left</td><td>Volume &lt; median, rate &lt; threshold</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 3 -->
+    <section id="benchmark">
+      <h2><span class="n">3</span>Like-for-like benchmarks: how Above / At / Below is decided</h2>
+      <div class="rqtags"><span class="rq">Client F2.1-F2.3</span><span class="rq">F3.1</span><span class="rq req">R6 optimise</span></div>
+      <p>Each activity is judged against <b>activities like it</b>, not one pooled average, so an offer send is never judged against a non-offer message.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Step</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">1. Comparable set</td><td><b>Activities like this one</b> (same comms type, offer type and context), <b>My tag cohort</b> (the header tags and filters) or <b>All activities</b>. Always the same lead channel, and for in-app the <b>same placement</b>.</td></tr>
+          <tr><td class="strong">2. Quality gate</td><td>Never against itself; at least 1,000 exposures (100 redemptions for conversion); anomalies excluded. With fewer than 3 comparable activities it falls back to all activities and says so on screen.</td></tr>
+          <tr><td class="strong">3. Window &amp; bar</td><td>Whole extract, last 6 months, rolling 90 days before launch, or same period last year (±45 days). Median (P50) or P75 as a stretch bar.</td></tr>
+          <tr><td class="strong">4. Status</td><td>Index = rate ÷ benchmark. <span class="pill act">Above</span> at +10% or more, <span class="pill crit">Below</span> at −10% or less, otherwise <span class="pill">At benchmark</span>. Engagement and conversion are scored separately. Every threshold is editable in Configure, and every pill shows its formula on hover.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="why"><div class="q">?</div><div>
+        <p><b>Why the comparable set matters: two real examples.</b> The DiDiHour offer email opened at 24.99%. Against <em>all</em> 122 email activities (median 29.09%) it reads 0.86×, <b>Below</b>; against the 8 promotional offer emails like it (median 24.12%) it is 1.04×, <b>at benchmark</b>. The SYD airport discount push clicked at 1.35%: 0.23× Below against all 93 pushes, but 1.20× Above against the 4 airport offer pushes like it. A pooled average under-rates offer and context-specific sends. Offer type is matched as offer vs non-offer, because offer tiers are recorded on too few activities to split further.</p>
+        <p><b>Why in-app must compare like placements.</b> Median CTR of in-app activities: pop-up 42.0%, promotion zone 2.5%, in-trip XPanel 0.6%, welfare zone 0.3%. Without the placement split every pop-up would read Above and every banner Below. Placement comes from <code>resource_name</code> or, where that is blank (44% of impressions), from DiDi's own plan prefixes (<code>[PU]</code>, <code>[PZ]</code>, <code>[WZ]</code>, <code>In_Trip</code>). An activity whose plans ran on several placements is judged against the mix of those placements' benchmarks.</p>
+      </div></div>
+      <p>Every benchmark carries the <span class="pill mod">Prototype model</span> chip: it is an observed benchmark on a 13-month extract, not a trained forecast.</p>
+    </section>
+
+    <!-- 4 -->
+    <section id="tags">
+      <h2><span class="n">4</span>Campaign tags &amp; activities</h2>
+      <div class="rqtags"><span class="rq">Client F1.1-F1.3</span><span class="rq req">R4 varied structures</span></div>
+      <p>The Campaign tags row under the filter bar has five tag dropdowns (Offer, Comms type, Context, Audience, City), four one-click presets (Weather, Airport, Major events, Partnerships) and a hashtag search (<code>#velocity</code>). Tags combine as OR within one tag and AND across tags.</p>
+      <h3>Tags narrow every figure, not just the tables</h3>
+      <p>With any tag active, OneView rebuilds its totals from only the tagged sends, promo codes and in-app plans, and every page reads those totals. With nothing excluded, the rebuild reproduces the original totals. Recommended actions and Alerts stay portfolio-wide, as with every other filter.</p>
+      <h3>Activities: the unit tags count</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Unit</th><th>What it is</th><th>In this extract</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">Send (canvas)</td><td>One POPE email, push or SMS canvas</td><td class="num">1,329</td></tr>
+          <tr><td class="strong">Promo code</td><td>One code with redemptions and usage</td><td class="num">175</td></tr>
+          <tr><td class="strong">Activity</td><td>Sends sharing a name once city, date, wave and channel tokens are removed, plus any promo code named in them (dates overlapping) and the in-app plans carrying that code. A name re-used more than 60 days later is a separate run.</td><td class="num">719</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><div>⚑</div><div><b>An activity is not one of DiDi's main campaigns.</b><p>"Major events" reads <strong>68 activities</strong>, built from 49 sends, 33 codes and 58 in-app plans. A main campaign such as AFL Final is several activities (launch push, reminders, team codes, in-app plans), and the extract has no master-campaign field to roll them up. The naming convention in §7 would make that roll-up possible.</p></div></div>
+      <h3>How tags are set</h3>
+      <ul class="tight">
+        <li><b>Auto-tagger</b> reads what DiDi already writes in names: <code>[Velocity]</code> → Partnership, <code>[Referral]</code>, <code>Recall</code>/<code>Reactivation</code> → Dormant, AFL/SOO/FIFA → Event, <code>TRVL10</code> → 10% offer. A send naming a promo code inherits that code's offer. Every rule is listed in Reporting Model.</li>
+        <li><b>Edit tags</b> (the pencil on any Explorer row) overrides the auto-tags; a tag set on an activity applies to every send, code and plan inside it.</li>
+        <li><b>Weather reads 0</b> because no send, code or plan mentions weather. The preset stays selectable and explains why.</li>
+      </ul>
+    </section>
+
+    <!-- 5 -->
+    <section id="provenance">
+      <h2><span class="n">5</span>Sources &amp; data quality</h2>
+      <p>Every figure traces to one of the supplied files. Promo codes have rows on all 409 days; email on 407, push and in-app on 408, and SMS on 373.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Supplied file</th><th>Rows</th><th>Daily range</th><th>Feeds</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">daily_email_data</td><td class="num">60,438</td><td class="num">407 days</td><td>Email funnel, comms totals, trend</td></tr>
+          <tr><td class="strong">daily_push_data</td><td class="num">23,350</td><td class="num">408 days</td><td>Push funnel, quadrant, leaderboard, Top push canvases</td></tr>
+          <tr><td class="strong">daily_sms_data</td><td class="num">7,581</td><td class="num">373 days (36 gaps)</td><td>SMS funnel, trend</td></tr>
+          <tr><td class="strong">daily_in_app_ad_perf</td><td class="num">80,589</td><td class="num">408 days</td><td>Placements, in-app CTR, city and AU/NZ split</td></tr>
+          <tr><td class="strong">promocode_perf</td><td class="num">6,295</td><td class="num">409 days</td><td>Redemptions, usage rate, promo quadrant, day and city</td></tr>
+          <tr><td class="strong">sample_hourly_push_data</td><td class="num">33,014</td><td class="num">100 dates × 24 h</td><td>Hourly CTR heatmap (Audience &amp; Market)</td></tr>
+          <tr><td class="strong">canvas_lookup + canvasid_cities</td><td class="num">3,764 / 19,579</td><td>-</td><td>Canvas names, market and city</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Reconciliation</h3>
+      <p>History &amp; Logs shows the check DiDi would run after every load: the serving table (<code>reporting_long</code>) against the base event layer for email delivered, push shown, in-app show_pv and promo redemptions (R9). In this prototype both columns read the same consolidated figures, so the panel shows how the check works rather than running it live. The row counts match the offline transform run on the supplied files.</p>
+
+      <h3>Four data-quality findings</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Finding</th><th>Detail</th><th>Handling</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">Usage &gt; redemptions</td><td>6 codes, e.g. GOQLD 111,909 usages vs 101,138 redemptions (110.6%)</td><td>Held for manual review; any value above 100% is flagged, never auto-corrected.</td></tr>
+          <tr><td class="strong">Unlabelled in-app</td><td>44.3% of show_pv (898.9M of 2.03B) has no <code>resource_name</code></td><td>Kept in portfolio totals and tagged "unlabelled"; placement read from plan prefixes where possible (§3).</td></tr>
+          <tr><td class="strong">Missing join key</td><td><code>promocode_perf</code> has no <code>canvas_id</code></td><td>Provisional join: a code is linked to the sends and in-app plans whose names contain it and whose dates overlap. DiDi needs to confirm a real key.</td></tr>
+          <tr><td class="strong">No cost field</td><td>No spend column anywhere in the supplied data</td><td>Every commercial figure is modelled from an editable rate card (§6); a spend column is reserved in the schema.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout crit"><div>⚠️</div><div><b>New Zealand is shown as a gap, not hidden.</b><p>R5 asks for an AU vs NZ comparison. Consolidating every source shows NZ appears only in in-app placements (1.3% of impressions) and is absent from comms and promo codes in this extract. That is a coverage question for DiDi (NZ tagging or collection), so OneView surfaces it rather than papering over it.</p></div></div>
+    </section>
+
+    <!-- 6 -->
+    <section id="modelled">
+      <h2><span class="n">6</span>Actual vs modelled</h2>
+      <p>Read this before quoting any figure: <b>which numbers are measured and which are modelled.</b></p>
+      <div class="grid2">
+        <div class="callout good"><div>✓</div><div><b>Actual (from the data)</b><p>All reach, delivery, open/show, click, CTR, redemption, usage, city, day-of-week, hourly, quadrant and leaderboard figures, checked against the source files.</p></div></div>
+        <div class="callout"><div>≈</div><div><b>Modelled (illustrative)</b><p>Discount cost, revenue, ROI, cost per redemption, CPM/CPC and budget spent, driven by Configure's editable rate card (subsidy A$6.00, margin A$11.00, in-app CPM A$6.00), because no cost field is supplied. The heatmap's modelled media cost also uses fixed CPM assumptions for email, push and SMS. Each is tagged <span class="pill mod">modelled</span> where it appears.</p></div></div>
+      </div>
+      <p>The figure-by-figure list of what is actual, modelled or assumed is in <a href="#e1">§17, E.1</a>. Fields not in the supplied data, shown as <code>—</code> with a hover, never estimated:</p>
+      <ul class="tight">
+        <li>Spend, cost, CPC and CPM: external paid-media ad managers (not supplied).</li>
+        <li>QuickBolt / H5 landing-page performance: schema-ready, not yet supplied.</li>
+        <li><code>canvas_id</code> on <code>promocode_perf</code>: the key for full channel-to-redemption attribution (Brief Q3), which is why conversion never appears as a per-channel column.</li>
+        <li><code>resource_name</code> for 44.3% of in-app impressions.</li>
+        <li>Hourly rows for email, SMS and in-app: only push has them.</li>
+        <li>User-level rows: the reason Volume-Rate is an observed relationship, not saturation, and Overlap shows its limitation instead of a number.</li>
+        <li>Audience segment and device type: audience <em>tier</em> is read only from lifecycle words in names.</li>
+        <li>A master-campaign field: activities cannot be rolled up to DiDi's main campaigns without a lookup or the naming convention.</li>
+        <li>Offer %: stated by only 7 promo codes. Weather context: mentioned by none.</li>
+      </ul>
+      <p>Statuses, recommended actions and alerts are <b>rule-based thresholds</b>. Machine-learning forecasts and next-best-action are a Phase 4 design, not part of this prototype (§9).</p>
+    </section>
+
+    <!-- 7 -->
+    <section id="model">
+      <h2><span class="n">7</span>One template for every campaign</h2>
+      <div class="rqtags"><span class="rq">Brief Q4</span><span class="rq req">R4 varied structures, no redesign</span></div>
+      <div class="why"><div class="q">?</div><div>
+        <p><b>Long ("tidy") rows, not wide columns.</b> One row is <code>campaign × channel × metric × period</code>. A campaign that skips a channel simply has no rows for it, rather than a blank column stamped across every campaign. This is the shape <code>reporting_long.csv</code> is delivered in (43,800 rows). A new channel or metric is added as rows with a new label; queries and charts do not change.</p>
+        <p><b>Zero, missing and not-applicable</b> are stored differently. A paid-only campaign has no promo rows (not applicable); a genuine 0% is stored as 0; a failed extract is missing and quarantined. Averages divide only by rows that apply.</p>
+      </div></div>
+      <p>The canonical schema (Dim_Canvas, Dim_City, Dim_Date → Fact_Communications, Fact_PromoCode, Fact_PaidMedia) maps one-to-one onto the supplied files, so the model can be audited back to source. The Campaign taxonomy card is the data dictionary for the tags and proposes a naming convention, <code>[Type][Offer:%][Ctx:Context][Aud:Audience] Campaign name - CITY - YYMMDD</code>, with the main campaign name first so activities can later roll up to DiDi's main campaigns. Identifiers, keys and the full convention are in <a href="#e3">§11, E.3</a>.</p>
+    </section>
+
+    <!-- 8 -->
+    <section id="screens">
+      <h2><span class="n">8</span>Screen index</h2>
+      <p>Each screen once: what it answers, the one design rule worth knowing, and where to see it. Slide links open the annotated walkthrough; <b>Live</b> opens that screen in the dashboard with its notes.</p>
+      <div class="tablewrap"><table class="screens">
+        <thead><tr><th>Screen</th><th>Answers</th><th>Design rule worth knowing</th><th>See it</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">Filter bar &amp; Campaign tags</td><td>R5, F1</td><td>A Period other than "All" turns headlines into averages per bucket (§1); tags rebuild the totals from the tagged rows (§4).</td><td class="see"><a href="walkthrough/#DB01">DB01</a> <a href="walkthrough/#DB02">DB02</a> <a class="live" href="walkthrough/#DB02/live">Live</a></td></tr>
+          <tr><td class="strong">Executive Overview</td><td>Q1, R1, R6</td><td>Funnel arrows are ratios of channel totals, not rider conversion. Recommended actions and Alerts stay portfolio-wide whatever the filters. Alerts are written notes on real findings in this extract (§5), not live monitoring.</td><td class="see"><a href="walkthrough/#DB03">DB03</a> <a href="walkthrough/#DB04a">DB04a</a> <a href="walkthrough/#DB04b">DB04b</a> <a class="live" href="walkthrough/#DB03/live">Live</a></td></tr>
+          <tr><td class="strong">Channel Performance</td><td>Q3, R3</td><td>Email shows "(ALL-TIME)" once a Period is chosen (§1). Modelled cost columns can never be picked as the bottleneck. The Trend has no reference line by default; choose period mean ± 1 SD or a centred rolling average. The diagnosis strip speaks of contribution, not cause.</td><td class="see"><a href="walkthrough/#DB05">DB05</a> <a href="walkthrough/#DB06">DB06</a> <a href="walkthrough/#DB07">DB07</a> <a href="walkthrough/#DB08a">DB08a-d</a> <a class="live" href="walkthrough/#DB05/live">Live</a></td></tr>
+          <tr><td class="strong">Campaign Explorer</td><td>Q2, R2, R6, F2, F3, F6</td><td>Engagement and conversion are scored separately against like-for-like benchmarks (§3). A top performer needs at least 10,000 exposures, so a small send cannot win on a lucky rate. Quadrants follow §2.</td><td class="see"><a href="walkthrough/#DB09">DB09</a> <a href="walkthrough/#DB10a">DB10a-c</a> <a href="walkthrough/#DB11">DB11</a> <a href="walkthrough/#DB12">DB12</a> <a href="walkthrough/#DB12b">DB12b</a> <a class="live" href="walkthrough/#DB09/live">Live</a></td></tr>
+          <tr><td class="strong">Campaign pop-up</td><td>F2, F5, F6</td><td>Every tab reads the campaign's own daily rows (sends, codes and in-app plans), not a channel proxy.</td><td class="see"><a href="walkthrough/#DB13a">DB13a-c</a> <a href="walkthrough/#DB14a">DB14a-c</a> <a href="walkthrough/#DB15a">DB15a-b</a> <a class="live" href="walkthrough/#DB14a/live">Live</a></td></tr>
+          <tr><td class="strong">Campaign Comparison</td><td>F2.2, F6</td><td>Checks like-for-like first; no ★ on raw rates across mixed channels; the trend switches to % of own peak when sizes differ more than 20×.</td><td class="see"><a href="walkthrough/#DB16a">DB16a-c</a> <a href="walkthrough/#DB17a">DB17a-d</a> <a class="live" href="walkthrough/#DB16a/live">Live</a></td></tr>
+          <tr><td class="strong">Audience &amp; Market</td><td>Q2, R5</td><td>The hourly heatmap is push-only, the one source with hourly rows. NZ is shown as a coverage gap (§5).</td><td class="see"><a href="walkthrough/#DB18">DB18</a> <a class="live" href="walkthrough/#DB18/live">Live</a></td></tr>
+          <tr><td class="strong">Create Workflow &amp; Run</td><td>R7</td><td>Run now replays the outputs of the offline pipeline run on the supplied files (178,253 raw rows in, 43,800 serving rows out); it is a replay, not a live run. Test run publishes nothing.</td><td class="see"><a href="walkthrough/#CP01a">CP01a-b</a> <a href="walkthrough/#CP02">CP02</a> <a class="live" href="walkthrough/#CP01a/live">Live</a></td></tr>
+          <tr><td class="strong">Configure</td><td>R8, R10, F4</td><td>One place for every threshold and assumption, applied to the Dashboard straight away. Spend is modelled until actual spend is entered. Roles are stored but not enforced in this prototype.</td><td class="see"><a href="walkthrough/#CP03a">CP03a-b</a> <a href="walkthrough/#CP04a">CP04a-c</a> <a class="live" href="walkthrough/#CP04a/live">Live</a></td></tr>
+          <tr><td class="strong">History &amp; Logs</td><td>R9</td><td>Run history, the reconciliation check and the four data-quality findings (§5); the delivery roadmap (§9).</td><td class="see"><a href="walkthrough/#CP05a">CP05a-b</a> <a class="live" href="walkthrough/#CP05b/live">Live</a></td></tr>
+          <tr><td class="strong">Reporting Model</td><td>Q4, R4</td><td>Long-form rows and the naming convention (§7); every auto-tagger rule and data gap is listed.</td><td class="see"><a href="walkthrough/#CP06a">CP06a-c</a> <a class="live" href="walkthrough/#CP06a/live">Live</a></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 9 -->
+    <section id="mapping">
+      <h2><span class="n">9</span>Brief &amp; requirements map</h2>
+      <p>Where each client question, requirement and October request is answered. The links open the walkthrough at that screen.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Brief question</th><th>Answered by</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">Q1: consolidated best-practice dashboard</td><td>Executive Overview and the filter-linked Dashboard workspace, <a href="walkthrough/#DB03">DB03</a></td></tr>
+          <tr><td class="strong">Q2: promo performance &amp; peak periods</td><td>Campaign Explorer (Promo offers, quadrants) and Audience &amp; Market (day, city, hour), <a href="walkthrough/#DB10c">DB10c</a> <a href="walkthrough/#DB18">DB18</a></td></tr>
+          <tr><td class="strong">Q3: combine comms and paid-media metrics</td><td>Channel Performance: health cards, trend, bottleneck heatmap, <a href="walkthrough/#DB05">DB05</a></td></tr>
+          <tr><td class="strong">Q4: flexible template, no redesign</td><td>Reporting Model: long-form rows and star schema, <a href="walkthrough/#CP06a">CP06a</a></td></tr>
+        </tbody>
+      </table></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Requirement</th><th>Answered by</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">R1 one consolidated view</td><td>Executive Overview, <a href="walkthrough/#DB03">DB03</a></td></tr>
+          <tr><td class="strong">R2 promo detail</td><td>Campaign Explorer → Promo offers; Audience &amp; Market, <a href="walkthrough/#DB10c">DB10c</a></td></tr>
+          <tr><td class="strong">R3 comms and paid media combined</td><td>Channel Performance, <a href="walkthrough/#DB05">DB05</a></td></tr>
+          <tr><td class="strong">R4 varied campaign structures</td><td>Reporting Model, <a href="walkthrough/#CP06a">CP06a</a></td></tr>
+          <tr><td class="strong">R5 markets and periods</td><td>Filter bar; Audience &amp; Market's AU/NZ split, <a href="walkthrough/#DB01">DB01</a> <a href="walkthrough/#DB18">DB18</a></td></tr>
+          <tr><td class="strong">R6 optimisation, not just reporting</td><td>Recommended actions, the channel drawer's Campaign benchmark, quadrant actions, <a href="walkthrough/#DB04b">DB04b</a> <a href="walkthrough/#DB08a">DB08a</a></td></tr>
+          <tr><td class="strong">R7 batch, manual exports</td><td>Create Workflow (RPA, no API), <a href="walkthrough/#CP01a">CP01a</a></td></tr>
+          <tr><td class="strong">R8 usable by a non-technical team</td><td>Configure: one screen, applied live, <a href="walkthrough/#CP03b">CP03b</a></td></tr>
+          <tr><td class="strong">R9 auditable figures</td><td>History &amp; Logs: reconciliation and audit log, <a href="walkthrough/#CP05b">CP05b</a></td></tr>
+          <tr><td class="strong">R10 privacy, de-identified data</td><td>Access &amp; roles and the privacy statement on Configure: aggregated, de-identified metrics only (Privacy Act 1988 (Cth); Privacy Act 2020 (NZ)), <a href="walkthrough/#CP04c">CP04c</a></td></tr>
+        </tbody>
+      </table></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>DiDi request (October 2026)</th><th>Answered by</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">F1 categorise and tag</td><td>Campaign tags row, presets, hashtag search, auto-tagger, Edit tags, <a href="walkthrough/#DB02">DB02</a> <a href="walkthrough/#DB11">DB11</a></td></tr>
+          <tr><td class="strong">F2 like-for-like benchmark and compare</td><td>Benchmarks (set, window, bar) and Campaign Comparison, <a href="walkthrough/#DB14a">DB14a</a> <a href="walkthrough/#DB16a">DB16a</a></td></tr>
+          <tr><td class="strong">F3 engagement vs conversion, discount return, intent</td><td>Two status columns, usage per 1% off, intent badges, <a href="walkthrough/#DB09">DB09</a> <a href="walkthrough/#DB10c">DB10c</a></td></tr>
+          <tr><td class="strong">F4 budget, thresholds, prototype labels</td><td>Configure → Budget &amp; spend and benchmark rules; Prototype model chips, <a href="walkthrough/#CP04a">CP04a</a></td></tr>
+          <tr><td class="strong">F5 audience tier and normalised rates</td><td>Audience tag; pop-up Audience tab, <a href="walkthrough/#DB13b">DB13b</a></td></tr>
+          <tr><td class="strong">F6 top-performer insights and export</td><td>Explorer → Activities insights, CSV and spec template, <a href="walkthrough/#DB10a">DB10a</a></td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Delivery roadmap</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Phase</th><th>Scope</th><th>In this prototype?</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">1. Feasibility proof</td><td>Pipeline runs end to end on real data; KPIs reconcile; rerun on failure.</td><td><span class="pill act">Yes, runnable</span></td></tr>
+          <tr><td class="strong">2. OneView MVP</td><td>Full Dashboard and Control Panel, live filters, drill-through, cross-filtering.</td><td><span class="pill act">Yes, clickable</span></td></tr>
+          <tr><td class="strong">3. Scale &amp; stabilise</td><td>API connectors (paid media, QuickBolt), warehouse serving, row-level security, real spend and ROI.</td><td><span class="pill mod">Designed, not built</span></td></tr>
+          <tr><td class="strong">4. ML &amp; recommendations</td><td>Propensity models and next-best-action; automatic Scale / Pause verdicts.</td><td><span class="pill mod">Designed, not built</span></td></tr>
+          <tr><td class="strong">5. Enterprise rollout</td><td>Full Entra ID single sign-on, governance tables, self-serve source onboarding, SLA and audit.</td><td><span class="pill mod">Designed, not built</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+<section id="ref-intro"><h2>Technical reference (report Appendices D and E)</h2><p>The detail behind the report's appendices. It holds the report's Appendix D in full, every metric and analytical model behind OneView, in twelve packages that match Table D.0 of the report. Packages 11, 17 and 21 also hold three sections of the report's Appendix E: E.1 (actual, modelled and assumed figures), E.3 (identifiers, keys and the naming convention) and E.7 (glossary). Each package opens into its sections; select a section title to expand it.</p></section>
+<section id="ref-asks"><h2><span class="n">10</span>How the models answer DiDi&#x27;s asks</h2><div class="rqtags"><span class="rq req">D.0</span></div><p>Each brief question, Gateway 2 requirement and October request, mapped to the metric or model that answers it, with a verdict and its limit.</p>
+<details class="refd" id="d0"><summary>D.0 How this appendix answers DiDi&#x27;s asks</summary><div class="refbody"><div class="tablewrap"><table><caption>Table D.1 - Traceability: Brief questions (Q), Gateway 2 requirements (R) and October feedback (F) → metrics and models</caption>
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Ask</th>
+<th>Metric / model (section)</th>
+<th>Verdict</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1, R1</td>
+<td>Consolidated dashboard, one view</td>
+<td>Reach-to-Outcome funnel, channel indices (<a href="#d3">§D.3</a>)</td>
+<td>Met</td>
+<td>Engage counts email opens</td>
+</tr>
+<tr>
+<td>Q2, R2</td>
+<td>Promo measurement and peaks</td>
+<td>Redemptions, usage rate, city/weekday, weekly/monthly/YoY (<a href="#d3">§D.3</a>, <a href="#d7">§D.7</a>)</td>
+<td>Partly met</td>
+<td>No issued count, so no true redemption rate; no customer ID; YoY = 2 month pairs</td>
+</tr>
+<tr>
+<td>Q3, R3</td>
+<td>Comms + paid-media metrics combined</td>
+<td>Channel rates and indices (<a href="#d3">§D.3</a>); paid-media definitions (Table D.8)</td>
+<td>Partly met</td>
+<td>Paid media and H5 are schema-ready, but no data was supplied</td>
+</tr>
+<tr>
+<td>Q4, R4</td>
+<td>Template for varied structures</td>
+<td>Long table; zero vs missing vs not-applicable (<a href="#d2">§D.2</a>)</td>
+<td>Met</td>
+<td>-</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>Markets and periods</td>
+<td>Market filter; period bucketing (<a href="#d7">§D.7</a>)</td>
+<td>Partly met</td>
+<td>NZ appears only in in-app; the last week and month are partial</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>Optimise, not only report</td>
+<td>Quadrants, channel status, actions, benchmarks (<a href="#d4">§D.4</a>, <a href="#d5">§D.5</a>)</td>
+<td>Met (rule-based)</td>
+<td>Observed, not causal</td>
+</tr>
+<tr>
+<td>R8</td>
+<td>Usable by a non-technical team</td>
+<td>Configure parameters apply live, no code (<a href="#d11">§D.11</a>)</td>
+<td>Met</td>
+<td>Stored per browser</td>
+</tr>
+<tr>
+<td>R9</td>
+<td>Auditable figures</td>
+<td>Formulas traceable to functions; data-quality rules (<a href="#d10">§D.10</a>)</td>
+<td>Partly met</td>
+<td>Reconciliation panel is illustrative</td>
+</tr>
+<tr>
+<td>R7, R10</td>
+<td>Batch workflow; privacy</td>
+<td>Pipeline and privacy (see report Appendix E)</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>F1.1-F1.3</td>
+<td>Tags, presets, auto-tagger</td>
+<td>Taxonomy (<a href="#d6">§D.6</a>)</td>
+<td>Met</td>
+<td>Weather 0; offer % on 7 codes</td>
+</tr>
+<tr>
+<td>F2.1</td>
+<td>Cohort benchmark, median/P75</td>
+<td>Benchmark engine (<a href="#d5">§D.5</a>)</td>
+<td>Met</td>
+<td>Placement mix-adjusted (v37); 77 of 568 fall back to all</td>
+</tr>
+<tr>
+<td>F2.2</td>
+<td>Compare 2-5</td>
+<td>Comparison model (<a href="#d5-4">§D.5.4</a>)</td>
+<td>Met</td>
+<td>Mixed channels compared by index only</td>
+</tr>
+<tr>
+<td>F2.3</td>
+<td>Rolling 90 days / last year</td>
+<td>Windows (<a href="#d5">§D.5</a>)</td>
+<td>Partly met</td>
+<td>Own like-for-like benchmark for 491 / 404 / 326 / <strong>20</strong> of 568 activities (whole / 6 months / rolling 90 / last year)</td>
+</tr>
+<tr>
+<td>F3.1</td>
+<td>Engagement ≠ conversion</td>
+<td>Two pools, two statuses (<a href="#d5">§D.5</a>)</td>
+<td>Met</td>
+<td>Conversion only where a code is named</td>
+</tr>
+<tr>
+<td>F3.2</td>
+<td>Normalised discount ROI</td>
+<td>Usage per 1% off; cost per used ride (<a href="#d3">§D.3</a>)</td>
+<td>Partly met</td>
+<td>% known on 7 codes; cost per <em>incremental</em> ride needs a holdout; cost is modelled</td>
+</tr>
+<tr>
+<td>F3.3</td>
+<td>Intent badge</td>
+<td><a href="#d4-5">§D.4.5</a></td>
+<td>Met</td>
+<td>-</td>
+</tr>
+<tr>
+<td>F4.1</td>
+<td>Budget tracking</td>
+<td>Budget pacing (<a href="#d8">§D.8</a>)</td>
+<td>Partly met</td>
+<td>Budget input and pacing are built; spend is modelled (redemptions × A$6) until actuals are entered; the budget is portfolio-wide and saved per browser</td>
+</tr>
+<tr>
+<td>F4.2</td>
+<td>Thresholds + formula tooltips</td>
+<td>Parameters (<a href="#d11">§D.11</a>)</td>
+<td>Met</td>
+<td>Stored per browser</td>
+</tr>
+<tr>
+<td>F4.3</td>
+<td>Prototype labels</td>
+<td>Prototype-model chips (<a href="#d12">§D.12</a>, <a href="#d13">§D.13</a>)</td>
+<td>Met</td>
+<td>-</td>
+</tr>
+<tr>
+<td>F5.1</td>
+<td>Audience tier</td>
+<td>Audience tag (<a href="#d6">§D.6</a>)</td>
+<td>Partly met</td>
+<td>583 of 719 activities are “Not recorded”</td>
+</tr>
+<tr>
+<td>F5.2</td>
+<td>Audience-normalised rates</td>
+<td>Same-tier peer median (Table D.9)</td>
+<td>Partly met</td>
+<td>A peer comparison, not normalisation by audience size (no size field)</td>
+</tr>
+<tr>
+<td>F6.1</td>
+<td>Top performer insights</td>
+<td><a href="#d9">§D.9</a></td>
+<td>Met</td>
+<td>Observed patterns; small groups</td>
+</tr>
+<tr>
+<td>F6.2</td>
+<td>Export CSV + spec template</td>
+<td><a href="#d9">§D.9</a></td>
+<td>Met</td>
+<td>-</td>
+</tr>
+<tr>
+<td>DR</td>
+<td>Naming convention + data dictionary</td>
+<td><a href="#d6">§D.6</a></td>
+<td>Met (proposed)</td>
+<td>Needs DiDi to adopt it</td>
+</tr>
+</tbody>
+</table></div>
+</div></details>
+</section>
+<section id="ref-data"><h2><span class="n">11</span>Data foundation</h2><div class="rqtags"><span class="rq req">D.1</span> <span class="rq req">D.2</span> <span class="rq req">E.3</span></div><p>The supplied files and their grain, the star schema and long-form serving table, how activities are assembled, and the identifiers, keys and naming convention.</p>
+<details class="refd" id="d1"><summary>D.1 Data sources, grain and coverage</summary><div class="refbody"><p>The extract window is <strong>1 July 2025 - 13 August 2026</strong>: 409 days, about 13.5 months. The window is set by <code>promocode_perf</code>, the only file with rows on every day. The five performance files hold 178,253 raw rows.</p>
+<div class="tablewrap"><table><caption>Table D.2 - Supplied files, grain and what each feeds</caption>
+
+<thead>
+<tr>
+<th>File</th>
+<th>Rows</th>
+<th>Days with rows</th>
+<th>Grain and key fields</th>
+<th>Feeds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>daily_email_data</td>
+<td>60,438</td>
+<td>407 (to 11 Aug)</td>
+<td>canvas × date × step: arriver, open, click</td>
+<td>Email funnel, Reach/Engage, sends</td>
+</tr>
+<tr>
+<td>daily_push_data</td>
+<td>23,350</td>
+<td>408 (to 12 Aug)</td>
+<td>canvas × date × step: arrive, show, click</td>
+<td>Push funnel, quadrant, sends</td>
+</tr>
+<tr>
+<td>daily_sms_data</td>
+<td>7,581</td>
+<td>373 (36 gaps)</td>
+<td>canvas × date × step: arriver, contains-link, link-click</td>
+<td>SMS funnel and trend</td>
+</tr>
+<tr>
+<td>daily_in_app_ad_perf</td>
+<td>80,589</td>
+<td>408 (to 12 Aug)</td>
+<td>date × city × plan × campaign × resource: show/click pv and uv</td>
+<td>In-app CTR, placements, city, AU/NZ</td>
+</tr>
+<tr>
+<td>promocode_perf</td>
+<td>6,295</td>
+<td>409</td>
+<td>code × city × date: redemption_count, usage_count</td>
+<td>Convert, usage rate, promo tables</td>
+</tr>
+<tr>
+<td>sample_hourly_push_data</td>
+<td>33,014</td>
+<td>100 (5 May - 12 Aug 2026)</td>
+<td>campaign × step × hour: shows, clicks (687 campaigns)</td>
+<td>Hour heatmap, best send hour</td>
+</tr>
+<tr>
+<td>canvas_lookup / canvasid_cities</td>
+<td>3,764 / 19,579</td>
+<td>-</td>
+<td>canvas → name; canvas → city</td>
+<td>Names, cities, market</td>
+</tr>
+</tbody>
+</table></div>
+<p>Whole-extract totals (the tag-scope rebuild reproduces them exactly):</p>
+<ul>
+<li><strong>Email:</strong> 264,652,427 delivered, 75,338,787 opened, 185,156 clicked.</li>
+<li><strong>Push:</strong> 136,337,975 arrived, 37,272,655 shown, 1,802,898 clicked.</li>
+<li><strong>SMS:</strong> 46,769,330 delivered, 36,690,187 with a link, 3,190,522 link clicks.</li>
+<li><strong>In-app:</strong> 2,031,191,966 impressions, 14,497,713 clicks.</li>
+<li><strong>Promo:</strong> 1,278,390 redemptions and 720,688 usages across 175 codes.</li>
+</ul>
+<p>These entities group into 719 activities: 1,329 sends, 175 codes and 719 in-app plans.</p>
+<p>Coverage gaps:</p>
+<ul>
+<li><strong>No issued or eligible count per code.</strong> The true redemption rate (codes redeemed ÷ codes issued, Brief Q2) cannot be computed, so OneView shows DiDi’s own <em>usage rate</em> (rides ÷ redemptions) instead.</li>
+<li><strong>No spend field, and no canvas_id on promo rows.</strong></li>
+<li><strong>No user-level rows.</strong> Overlap, frequency, unique riders and usage per customer are not available.</li>
+<li><strong>No audience-size, device or master-campaign field.</strong></li>
+<li><strong>Other gaps:</strong>
+<ul>
+<li>only 7 codes state an offer %;</li>
+<li>no name mentions weather;</li>
+<li>only push has an hourly grain, and only as a sample;</li>
+<li>NZ appears only in in-app rows (25.83M impressions, 1.3%).</li>
+</ul></li>
+</ul>
+</div></details>
+<details class="refd" id="d2"><summary>D.2 Data model</summary><div class="refbody"><h4 id="d2-1">D.2.1 Canonical star schema</h4>
+<p>Conformed dimensions describe what, where and when, and fact tables hold additive daily counts (Kimball and Ross 2013). The pipeline is layered Raw → Transform → Serving, following the lakehouse/medallion pattern (Harby and Zulkernine 2025).</p>
+<div class="tablewrap"><table><caption>Table D.3 - Canonical schema as shown in the prototype (<a href="walkthrough/#CP06a">CP06</a>)</caption>
+
+<thead>
+<tr>
+<th>Table</th>
+<th>Grain</th>
+<th>Key fields</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dim_Canvas</td>
+<td>canvas</td>
+<td>canvas_id, canvas_name, campaign_type</td>
+<td>canvas_lookup</td>
+</tr>
+<tr>
+<td>Dim_City</td>
+<td>canvas × city</td>
+<td>canvas_id, city_name, market</td>
+<td>canvasid_cities</td>
+</tr>
+<tr>
+<td>Dim_Date</td>
+<td>day</td>
+<td>date, week, month, quarter, year</td>
+<td>generated</td>
+</tr>
+<tr>
+<td>Fact_Communications</td>
+<td>canvas × channel × day</td>
+<td>delivered, opened/shown, clicked</td>
+<td>daily email/push/SMS</td>
+</tr>
+<tr>
+<td>Fact_PromoCode</td>
+<td>code × city × day</td>
+<td>redemptions, usage (provisional join)</td>
+<td>promocode_perf</td>
+</tr>
+<tr>
+<td>Fact_PaidMedia</td>
+<td>campaign × resource × city × day</td>
+<td>impressions, clicks, spend (reserved)</td>
+<td>in-app; paid media pending</td>
+</tr>
+</tbody>
+</table></div>
+<p>The revised data model in the Results section (Figure 5, Table 4) refines this prototype schema. The in-app fact becomes <strong>Fact_InAppPlacement</strong>, and <strong>Fact_PaidMedia</strong> is reserved for real ad-manager spend. It adds <strong>Dim_Activity</strong> and <strong>Bridge_ActivityMember</strong> (<a href="#d2-3">§D.2.3</a>), <strong>Fact_PushHourly</strong>, Dim_Send, Dim_InAppPlan, Dim_PromoCode and configuration tables. The 19,579 canvas-city rows move to a separate <strong>Bridge_SendCity</strong>, leaving Dim_City as city and market only.</p>
+<h4 id="d2-2">D.2.2 Long-form serving table</h4>
+<p>The pipeline prototype (<code>RPA-Prototype/transform.py</code>, run of 8 Sep 2026) writes three base tables:</p>
+<ul>
+<li>comms: 91,369 rows;</li>
+<li>placement: 80,589 rows;</li>
+<li>redemption: 6,295 rows.</li>
+</ul>
+<p>It then writes <code>reporting_long.csv</code> with <strong>43,800 rows</strong>. Each row is one campaign × market × channel × metric × ISO week. The table covers 59 weeks and 1,787 campaign labels, with in-app split by placement. This is the tidy-data shape, so a new channel or metric adds rows, not columns (Wickham 2014).</p>
+<p>The table keeps four states distinct:</p>
+<ul>
+<li><strong>Real zero:</strong> a row with value 0 (5,491 rows).</li>
+<li><strong>Not applicable:</strong> no row at all, so averages divide only over rows that exist.</li>
+<li><strong>Pending source:</strong> status <em>pending</em> (2 rows: paid media, H5).</li>
+<li><strong>Failed file:</strong> quarantined and listed in the transform report.</li>
+</ul>
+<p>For comms, the transform stores push <em>shown</em> and SMS <em>with link</em> as “opens”. Its <code>ctr</code> therefore means clicks ÷ opens, which for email is click-to-open.</p>
+<h4 id="d2-3">D.2.3 Entities and activities</h4>
+<p>DiDi’s sources share <strong>no common campaign ID</strong>:</p>
+<ul>
+<li>POPE uses canvas_id;</li>
+<li>in-app uses its own plan and campaign IDs;</li>
+<li>promo rows carry only the code.</li>
+</ul>
+<p>OneView therefore builds its own keys (<code>bmLoadEntities</code>, <code>bmBuildAll</code>, <code>bmMakeCampaign</code>).</p>
+<div class="tablewrap"><table><caption>Table D.4 - Entity keys</caption>
+
+<thead>
+<tr>
+<th>Entity</th>
+<th>Key</th>
+<th>Count</th>
+<th>Built from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Send</td>
+<td><code>c:&lt;canvas_id&gt;</code></td>
+<td>1,329</td>
+<td>canvases with daily comms rows</td>
+</tr>
+<tr>
+<td>Promo code</td>
+<td><code>p:&lt;code&gt;</code></td>
+<td>175</td>
+<td>promocode_perf</td>
+</tr>
+<tr>
+<td>In-app plan</td>
+<td><code>i:&lt;campaign&gt;›&lt;plan&gt;</code></td>
+<td>719</td>
+<td>daily_in_app_ad_perf</td>
+</tr>
+<tr>
+<td>Activity</td>
+<td><code>k:&lt;group&gt;</code> (+ <code>#n</code> per split run)</td>
+<td>719</td>
+<td>steps below</td>
+</tr>
+<tr>
+<td>Always-on placement</td>
+<td><code>pl:&lt;row name&gt;</code></td>
+<td>5</td>
+<td>per-resource or per-city in-app series; never benchmarked</td>
+</tr>
+</tbody>
+</table></div>
+<p>How an activity is built:</p>
+<ol type="1">
+<li><strong>Normalise.</strong> Strip dates, wave numbers, channel suffixes, city tokens and “(ex …)” notes, then lower-case (<code>bmNormName</code>).</li>
+<li><strong>Link codes.</strong> A code of 4 or more characters links to a send or plan when two conditions hold:
+<ul>
+<li>it appears as a whole token in the name;</li>
+<li>dates overlap: the code’s last day ≥ send start − 3 days, and its first day ≤ send end + 14 days.</li>
+</ul>
+Two curated links are added (AFL Final Double Entry ↔︎ AFLGF). In total, 39 sends and 131 plans link to 27 codes. <strong>City is not used.</strong></li>
+<li><strong>Union-find.</strong> Sends group by normalised name. Codes join every send they link. A plan joins its code’s group, or else groups by its own campaign name.</li>
+<li><strong>60-day split.</strong> A gap of more than 60 days starts a new run, labelled “· Mon YYYY”. This produces 27 activities, e.g. “[Velocity] Launch · Oct 2025”.</li>
+<li><strong>Name.</strong> Use the largest send’s name; otherwise the largest plan + “(in-app)”; otherwise the code. Duplicate names get ” (2)“.</li>
+</ol>
+<p>Composition of the 719 activities: 232 sends only, 148 code only, 303 in-app only, 7 sends + code, 9 sends + in-app, 11 code + in-app and 9 all three; 91 have two or more sends.</p>
+<p>A main campaign such as AFL Final spans several activities. The Major events preset, for example, gives 68 activities, built from 49 sends, 33 codes and 58 plans.</p>
+</div></details>
+<details class="refd" id="e3"><summary>E.3 Identifiers, keys and the naming convention</summary><div class="refbody"><p><em>Written for analysts who asked how OneView links records without a shared campaign ID.</em></p>
+<p>DiDi’s sources do not share a campaign key. POPE uses canvas_id, the in-app system uses its own campaign_id and plan_id, and promo codes have no ID beyond the code. OneView therefore gives each record a key of its own and links the records by transparent rules:</p>
+<ul>
+<li><strong>c:</strong> a send (one POPE canvas): 1,329 with data.</li>
+<li><strong>p:</strong> a promo code: 175.</li>
+<li><strong>i:</strong> an in-app plan within its in-app campaign: 719.</li>
+<li><strong>k:</strong> an activity, the grouped unit built from the three above: 719. That this equals the number of in-app plans is a coincidence.</li>
+<li><strong>pl:</strong> an always-on in-app placement listed on the leaderboard. It is kept out of benchmarks and tag counts.</li>
+</ul>
+<p>An activity is assembled in four steps:</p>
+<ol type="1">
+<li><strong>Normalise names.</strong> Dates, city tokens (SYD, MEL, National, All AU …), wave, week and game numbers, channel suffixes and “(ex …)” notes are removed. Sends whose cleaned names match become one group.</li>
+<li><strong>Link promo codes.</strong> A code of four or more characters joins a group when it appears as a whole word in a send’s or in-app plan’s name and the code was active from 3 days before the send started to 14 days after it ended. Two curated links from the leaderboard list are also honoured (for example, AFL Final Double Entry Weekend with AFLGF). City is not used.</li>
+<li><strong>Attach in-app plans.</strong> A plan joins its linked code’s group. Otherwise it groups with plans that share the same cleaned campaign name.</li>
+<li><strong>Split by time.</strong> If a group’s members are inactive for more than 60 days and then resume, the group is split into separate runs, labelled “· Mon YYYY” (for example, two runs of the same Velocity launch).</li>
+</ol>
+<p>The result is 719 activities: 232 send-only, 148 code-only, 303 in-app-only and 36 mixed. Of these, 91 contain two or more sends, and 27 carry a code linked to a send or plan.</p>
+<p>Each activity is named after its largest send, otherwise its in-app campaign or its code. Duplicate names get a suffix such as “(2)”, because pins and Campaign Comparison use the name as the activity’s identity.</p>
+<p>The “ROW-xxxxx” reference in the pop-up header is only a display reference generated from the name. It is not a DiDi ID and is not stored.</p>
+<blockquote>
+<p>An activity is not one of DiDi’s main campaigns. The Major events preset, for example, finds 68 activities built from 49 sends, 33 codes and 58 in-app plans; a main campaign such as AFL Final spans several of them. Putting the main campaign name first in the naming convention, or supplying the main-campaign list, lets OneView roll activities up correctly.</p>
+</blockquote>
+<div class="tablewrap"><table><caption>Table E.3 - Proposed data dictionary and naming-convention tokens</caption>
+
+<thead>
+<tr>
+<th>Field</th>
+<th>Allowed values</th>
+<th>Token in the name</th>
+<th>If the token is missing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Campaign type</td>
+<td>Promotional, Partnership, Referral, Retention, Onboarding, Safety, Service</td>
+<td>[Promo], [Partnership], [Referral], [Retention], [Onboarding], [Safety], [Service]</td>
+<td>Keyword rules (e.g. Velocity → Partnership); else “Unclassified”</td>
+</tr>
+<tr>
+<td>Offer % and tier</td>
+<td>A number (10, 20 …) or Free; tier Low ≤10%, Medium 11-30%, High &gt;30% or free ride</td>
+<td>[Offer:10], [Offer:Free]</td>
+<td>Offer word or linked code → “Offer - tier not recorded”; else Non-offer</td>
+</tr>
+<tr>
+<td>Context (repeatable)</td>
+<td>Airport, Commute, Weather, Event, Holiday, Dining, Travel</td>
+<td>[Ctx:Airport][Ctx:Event]</td>
+<td>Keyword rules (airport, AFL, Easter …); else “No context signal”</td>
+</tr>
+<tr>
+<td>Audience</td>
+<td>New, Active, Dormant, All</td>
+<td>[Aud:Dormant]</td>
+<td>Lifecycle words (Recall, Welcome, Growth …); else “Not recorded”</td>
+</tr>
+<tr>
+<td>Main campaign name</td>
+<td>Free text, written first</td>
+<td>(start of the name)</td>
+<td>Activity cannot roll up to a main campaign</td>
+</tr>
+<tr>
+<td>City and date</td>
+<td>DiDi city code; send date as YYMMDD</td>
+<td>- SYD - 260805</td>
+<td>City from canvasid_cities; date from the export</td>
+</tr>
+</tbody>
+</table></div>
+<p>Proposed convention: <code>[Type][Offer:%][Ctx:Context][Aud:Audience] Main campaign · Campaign name - CITY - YYMMDD</code>. For example:</p>
+<ul>
+<li><code>[Promo][Offer:10][Ctx:Commute][Aud:Active] Wed PM Commute - SYD - 260805</code></li>
+<li><code>[Promo] AFL Final · Reminder Push - SYD - 250919</code></li>
+</ul>
+<p>Tokens are read before any keyword rule, so a correctly named campaign tags itself. The dictionary and the full rule list are kept in Control Panel › Reporting Model. History is not re-tagged; a marketer can correct any tag with Edit tags.</p>
+</div></details>
+</section>
+<section id="ref-metrics"><h2><span class="n">12</span>Metric dictionary</h2><div class="rqtags"><span class="rq req">D.3</span></div><p>Every metric&#x27;s formula, denominator and caveat, channel by channel.</p>
+<details class="refd" id="d3"><summary>D.3 Metric dictionary</summary><div class="refbody"><p>Field names follow <a href="#d1">§D.1</a>. Rates are percentages; a “bucket” is one Period bucket.</p>
+<div class="tablewrap"><table><caption>Table D.5 - Overview: Reach-to-Outcome funnel (<a href="walkthrough/#DB03">DB03</a>; <code>rangeTotals</code>, <code>buildPeriodSeries</code>, <code>renderFunnelRowReal</code>)</caption>
+
+<thead>
+<tr>
+<th>Metric</th>
+<th>Formula</th>
+<th>Scope</th>
+<th>Actual / modelled</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reach</td>
+<td>email delivered + push <strong>shown</strong> + SMS <strong>with link</strong> + in-app impressions</td>
+<td>Date range; per bucket if Period ≠ All</td>
+<td>Actual</td>
+<td>34.10M avg/week; 2.37B whole</td>
+</tr>
+<tr>
+<td>Engage</td>
+<td>Σ exposure × bucket rate = email <strong>opens</strong> + push, SMS, in-app clicks</td>
+<td>as Reach</td>
+<td>Actual</td>
+<td>2.47M avg/week; 94.83M whole (79% opens)</td>
+</tr>
+<tr>
+<td>Convert</td>
+<td>Σ redemptions</td>
+<td>as Reach</td>
+<td>Actual</td>
+<td>26.6K avg/week; 1,278,390</td>
+</tr>
+<tr>
+<td>Stage arrows (per 100)</td>
+<td>Engage ÷ Reach × 100; Convert ÷ Engage × 100 (aggregate ratios of channel totals)</td>
+<td>Date range</td>
+<td>Actual</td>
+<td>4.00 engagements per 100 exposures; 1.35 redemptions per 100 engagements</td>
+</tr>
+<tr>
+<td>“Avg per …” headline</td>
+<td>mean of the card’s bucket series</td>
+<td>Period ≠ All</td>
+<td>as metric</td>
+<td>8 weekly buckets</td>
+</tr>
+<tr>
+<td>Sparkline reference</td>
+<td>mean, or median if abs(skewness) ≥ 1</td>
+<td>same series</td>
+<td>as metric</td>
+<td>Reach: median 36.86M</td>
+</tr>
+<tr>
+<td>Δ vs prior</td>
+<td>(current − prior equal-length range) ÷ prior</td>
+<td>Date range</td>
+<td>Actual</td>
+<td>none for full extract</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>redemptions × subsidy</td>
+<td>as Convert</td>
+<td><strong>Modelled</strong></td>
+<td>A$160K avg/week; A$7.67M</td>
+</tr>
+<tr>
+<td>Revenue / ROI / return</td>
+<td>redemptions × margin; (margin − subsidy) ÷ subsidy; margin ÷ subsidy</td>
+<td>constant</td>
+<td><strong>Modelled</strong></td>
+<td>A$14.06M; +83%; 1.83×</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tablewrap"><table><caption>Table D.6 - Channel Performance (<a href="walkthrough/#DB05">DB05</a>-<a href="walkthrough/#DB08a">DB08</a>; <code>channelMetrics</code>, <code>channelFunnel</code>, <code>HEATMAP_COLS</code>)</caption>
+
+<thead>
+<tr>
+<th>Metric</th>
+<th>Formula</th>
+<th>Scope</th>
+<th>Actual / modelled</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Channel rate</td>
+<td>email opens ÷ delivered; push clicks ÷ shown; SMS clicks ÷ link SMS; in-app click_pv ÷ show_pv</td>
+<td>whole or bucket</td>
+<td>Actual</td>
+<td>28.47% / 4.84% / 8.70% / 0.71%</td>
+</tr>
+<tr>
+<td>Delivery rate</td>
+<td>push shown ÷ arrived; SMS link SMS ÷ delivered</td>
+<td>whole</td>
+<td>Actual</td>
+<td>27.34%; 78.4%</td>
+</tr>
+<tr>
+<td>Email click-of-open</td>
+<td>clicks ÷ opens (clicks ÷ delivered 0.07%)</td>
+<td>whole</td>
+<td>Actual</td>
+<td>0.25%</td>
+</tr>
+<tr>
+<td>Portfolio rate</td>
+<td>Σ clicks ÷ Σ exposure (scoped: click-basis channels)</td>
+<td>scope</td>
+<td>Actual</td>
+<td>0.83% whole; 1.09% weekly</td>
+</tr>
+<tr>
+<td>Efficiency index</td>
+<td>channel rate ÷ portfolio rate</td>
+<td>scope</td>
+<td>Actual</td>
+<td>push 5.83× whole; 3.28× weekly</td>
+</tr>
+<tr>
+<td>Contribution</td>
+<td>channel clicks ÷ Σ click-basis clicks</td>
+<td>scope</td>
+<td>Actual</td>
+<td>push 9.2% whole; 18.8% weekly</td>
+</tr>
+<tr>
+<td>Card “vs prior”</td>
+<td>(latest month rate − previous) ÷ previous</td>
+<td>Aug vs Jul 2026</td>
+<td>Actual</td>
+<td>push ▼16.1%</td>
+</tr>
+<tr>
+<td>Funnel step / drop</td>
+<td>step ÷ previous; 100 − rate; volume lost</td>
+<td>whole</td>
+<td>Actual</td>
+<td>push Shown→Clicked −95.2%, 35.47M</td>
+</tr>
+<tr>
+<td>Heatmap indices</td>
+<td>delivery ÷ 60%; rate ÷ portfolio (Engagement = Efficiency); contribution ÷ 15%</td>
+<td>whole</td>
+<td>Actual</td>
+<td>push delivery 0.46×</td>
+</tr>
+<tr>
+<td>Media cost / cost per engagement</td>
+<td>exposure ÷ 1,000 × CPM (<a href="#d8">§D.8</a>); cost ÷ clicks</td>
+<td>whole</td>
+<td><strong>Modelled</strong></td>
+<td>in-app A$12.19M; push A$0.041</td>
+</tr>
+<tr>
+<td>Volume-rate r</td>
+<td>Pearson r, monthly volume vs rate</td>
+<td>14 months</td>
+<td>Actual (descriptive)</td>
+<td>push −0.73</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tablewrap"><table><caption>Table D.7 - Promo-code metrics (<a href="walkthrough/#DB09">DB09</a>, <a href="walkthrough/#DB10a">DB10</a>, <a href="walkthrough/#DB12">DB12</a>)</caption>
+
+<thead>
+<tr>
+<th>Metric</th>
+<th>Formula</th>
+<th>Scope</th>
+<th>Actual / modelled</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Usage rate</td>
+<td>usage ÷ redemptions (DiDi’s usage rate, not a redemption rate; <a href="#d1">§D.1</a>)</td>
+<td>code, activity, portfolio</td>
+<td>Actual</td>
+<td>56.4%; DIDIPAYS 75.4%</td>
+</tr>
+<tr>
+<td>Usage anomaly</td>
+<td>usage &gt; redemptions; flagged, never corrected</td>
+<td>code</td>
+<td>Actual (rule)</td>
+<td>6 codes; GOQLD 110.6%</td>
+</tr>
+<tr>
+<td>Usage per 1% off</td>
+<td>usage rate ÷ offer %</td>
+<td>known-% codes</td>
+<td>Actual</td>
+<td>TREATYOURSELF20 3.47 pts</td>
+</tr>
+<tr>
+<td>Cost per used ride</td>
+<td>redemptions × subsidy ÷ usage</td>
+<td>code, activity</td>
+<td><strong>Modelled</strong></td>
+<td>AFLGF A$9.87; FORMUM A$255.08</td>
+</tr>
+<tr>
+<td>“Targeted spend *”</td>
+<td>redemptions × subsidy</td>
+<td>code</td>
+<td><strong>Modelled</strong></td>
+<td>DIDIPAYS A$1.41M</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tablewrap"><table><caption>Table D.8 - Paid-media and H5 metrics (Brief Q3; schema-ready in <code>Fact_PaidMedia</code> and QuickBolt, <strong>no data supplied</strong>)</caption>
+
+<thead>
+<tr>
+<th>Metric</th>
+<th>Formula</th>
+<th>Source (status)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Impressions, clicks</td>
+<td>platform counts</td>
+<td>Google, Meta, TV/OOH ad managers (pending)</td>
+</tr>
+<tr>
+<td>CTR</td>
+<td>clicks ÷ impressions</td>
+<td>as above (pending)</td>
+</tr>
+<tr>
+<td>CPC / CPM</td>
+<td>spend ÷ clicks; spend ÷ impressions × 1,000</td>
+<td>reserved spend field (pending)</td>
+</tr>
+<tr>
+<td>Conversions / cost per conversion</td>
+<td>platform-attributed conversions; spend ÷ conversions</td>
+<td>as above (pending)</td>
+</tr>
+<tr>
+<td>H5 views / unique views</td>
+<td>page views (DiDi’s “Campaign Demand” pillar)</td>
+<td>QuickBolt (pending)</td>
+</tr>
+</tbody>
+</table></div>
+<p>These would join to activities through the naming-convention campaign name. The in-app CPM in Configure is a <em>notional</em> rate for owned inventory, not paid-media spend.</p>
+<div class="tablewrap"><table><caption>Table D.9 - Activity and benchmark metrics (<a href="walkthrough/#DB09">DB09</a>-<a href="walkthrough/#DB17a">DB17</a>)</caption>
+
+<thead>
+<tr>
+<th>Metric</th>
+<th>Formula</th>
+<th>Scope</th>
+<th>Actual / modelled</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reach (activity)</td>
+<td>push <strong>arrived</strong> + email delivered + SMS <strong>arrived</strong> + in-app impressions</td>
+<td>activity</td>
+<td>Actual</td>
+<td>AFL Double Entry 10.03M</td>
+</tr>
+<tr>
+<td>Clicks / opens</td>
+<td>push clicks + email opens + SMS link clicks + in-app clicks</td>
+<td>activity</td>
+<td>Actual</td>
+<td>AFL Double Entry 329,185</td>
+</tr>
+<tr>
+<td>Lead channel</td>
+<td>largest-volume channel that has a rate</td>
+<td>activity, send</td>
+<td>rule</td>
+<td>AFL Double Entry: in-app</td>
+</tr>
+<tr>
+<td>Engagement rate</td>
+<td>lead-channel rate; exposure = push shown, email delivered, link SMS, impressions</td>
+<td>activity, send</td>
+<td>Actual</td>
+<td>SYD airport push 1.35% on 10,531</td>
+</tr>
+<tr>
+<td>Engagement / conversion index</td>
+<td>rate ÷ benchmark (median or P75 of peers)</td>
+<td>activity, send, code</td>
+<td>Actual (observed)</td>
+<td>SYD 1.20×; AFL Double Entry conversion 2.02× (pop-up)</td>
+</tr>
+<tr>
+<td>Rank</td>
+<td>1 + peers strictly higher, “k of n + 1”</td>
+<td>activity</td>
+<td>Actual</td>
+<td>SYD 1 of 5</td>
+</tr>
+<tr>
+<td>Rides per 1,000 reached</td>
+<td>usage ÷ reach × 1,000</td>
+<td>activity with code</td>
+<td>Actual</td>
+<td>AFL Double Entry 5.5</td>
+</tr>
+<tr>
+<td>Same-tier audience rate</td>
+<td>rate vs median of same-tier, same-lead-channel peers (≥ 1,000 exposures)</td>
+<td>activity</td>
+<td>Actual</td>
+<td>[Reactivation] Non-PFT 25.16% vs 27.21% (n = 24)</td>
+</tr>
+<tr>
+<td>Pop-up Channels-tab status</td>
+<td>channel rate vs median of all activities on that channel (≥ 3)</td>
+<td>activity × channel</td>
+<td>Actual</td>
+<td>AFL push 5.27% vs 5.62% (n = 206)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tablewrap"><table><caption>Table D.10 - Budget, audience and data-quality metrics (<a href="walkthrough/#DB18">DB18</a>, <a href="walkthrough/#CP04a">CP04</a>, <a href="walkthrough/#CP05a">CP05</a>)</caption>
+
+<thead>
+<tr>
+<th>Metric</th>
+<th>Formula</th>
+<th>Scope</th>
+<th>Actual / modelled</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Budget spent</td>
+<td>Σ redemptions in period × subsidy, or actual if entered</td>
+<td>budget period</td>
+<td><strong>Modelled</strong> by default</td>
+<td>Q3 2026: A$1,077,180</td>
+</tr>
+<tr>
+<td>% used / remaining / elapsed</td>
+<td>spent ÷ budget; budget − spent; (13 Aug − start + 1) ÷ period days</td>
+<td>budget period</td>
+<td>as spent</td>
+<td>72%; A$423K; 48%</td>
+</tr>
+<tr>
+<td>Hourly push CTR</td>
+<td>Σ clicks ÷ Σ shows by weekday × 4-hour bucket</td>
+<td>100-day sample</td>
+<td>Actual</td>
+<td>Sat 12-4 pm 5.2%</td>
+</tr>
+<tr>
+<td>By city / weekday</td>
+<td>Σ redemptions</td>
+<td>whole</td>
+<td>Actual</td>
+<td>Melbourne 376,141; Fri 276,751</td>
+</tr>
+<tr>
+<td>NZ / unlabelled share</td>
+<td>NZ impressions ÷ total; blank resource_name ÷ total</td>
+<td>whole</td>
+<td>Actual</td>
+<td>1.3%; 44.3%</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Two reach definitions.</strong> Overview Reach sums each channel’s <em>exposure</em>: push shown, and SMS with a link. Activity reach sums <em>delivered</em> volume: push and SMS arrived. The Overview tooltip (“delivered, plus in-app impressions”) describes only the activity definition.</p>
+</blockquote>
+</div></details>
+</section>
+<section id="ref-status"><h2><span class="n">13</span>Status and classification models</h2><div class="rqtags"><span class="rq req">D.4</span></div><p>The six status labels, the four-quadrant classifier, channel status and the bottleneck heatmap, recommended actions and alerts, and the intent badge.</p>
+<details class="refd" id="d4"><summary>D.4 Classification and status models</summary><div class="refbody"><h4 id="d4-1">D.4.1 Six status labels</h4>
+<div class="tablewrap"><table><caption>Table D.11 - Status labels as assigned (<code>STATUS_CANON</code>, <code>zoneStatus</code>, <code>bmRowFromCampaign</code>)</caption>
+
+<thead>
+<tr>
+<th>Label</th>
+<th>Colour</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Star</td>
+<td>green</td>
+<td>quadrant: rate ≥ Star threshold and volume ≥ plotted median</td>
+</tr>
+<tr>
+<td>Healthy</td>
+<td>green</td>
+<td>Hidden-gem zone; or an activity with a computed status and nothing Below</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>amber</td>
+<td>Targeted-spend or Needs-attention zone; curated “Optimise” or “Monitor”; or engagement or conversion Below</td>
+</tr>
+<tr>
+<td>Anomaly</td>
+<td>red</td>
+<td>usage above redemptions</td>
+</tr>
+<tr>
+<td>Low coverage</td>
+<td>amber</td>
+<td>thin market (NZ placement row)</td>
+</tr>
+<tr>
+<td>Data limited</td>
+<td>grey</td>
+<td>a needed field is missing</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Overview leaderboard still prints raw curated labels, and its “ROI tier” column only restates the status colour. In-app placement rows show Healthy at a CTR of 2% or more, otherwise Monitor.</p>
+<h4 id="d4-2">D.4.2 Four-quadrant classifier (<a href="walkthrough/#DB12">DB12</a>)</h4>
+<p><code>zone = rate ≥ T ? (volume ≥ M ? Star : Hidden gem) : (volume ≥ M ? Targeted spend : Needs attention)</code> (<code>classifyPush</code>, <code>classifyPromo</code>; log-scale volume axis).</p>
+<ul>
+<li><strong>T</strong> is the Star threshold: 3.5% push CTR, or 50% promo usage.</li>
+<li><strong>M</strong> is the median of the real plotted points:
+<ul>
+<li>push: top 11 canvases by shown, M = 667,476;</li>
+<li>promo: top codes with usage ≤ 100%, M = 53,012.</li>
+</ul></li>
+<li>Selecting points recomputes M (<code>redrawMedian</code>). T never moves.</li>
+<li>Suggested action per zone:
+<ul>
+<li>Star: scale;</li>
+<li>Hidden gem: test expansion;</li>
+<li>Targeted spend: optimise targeting;</li>
+<li>Needs attention: review or pause.</li>
+</ul></li>
+<li>An illustrative push point (13,928 shown, 34.15%) that could not be traced to the data has been removed, so the push quadrant plots only the 11 real canvases.</li>
+</ul>
+<h4 id="d4-3">D.4.3 Channel status and bottleneck heatmap</h4>
+<p><strong>Channel status.</strong> A channel is <strong>Investigate</strong> if:</p>
+<ul>
+<li>email click-of-open is below 1.0%; or</li>
+<li>the push or SMS delivery rate is below 60%.</li>
+</ul>
+<p>Otherwise:</p>
+<ul>
+<li><strong>Scale</strong> if efficiency ≥ 1.20×;</li>
+<li><strong>Optimise</strong> if contribution ≥ 15% but efficiency is below 1.20×;</li>
+<li><strong>Review</strong> in all other cases.</li>
+</ul>
+<p>At defaults: Email Investigate, Push Investigate, SMS Scale, In-app Optimise.</p>
+<p><strong>Heatmap.</strong> Cells are indices against 1.00×:</p>
+<ul>
+<li>green ≥ 1.00×;</li>
+<li>neutral 0.85-0.99×;</li>
+<li>red below 0.85× (configurable).</li>
+</ul>
+<p>The <strong>bottleneck</strong> is the lowest <em>measured</em> performance index in the row. Contribution, N/A cells and the modelled cost columns are excluded from that pick. At defaults:</p>
+<ul>
+<li>Email: Engagement 0.08×</li>
+<li>Push: Delivery 0.46×</li>
+<li>SMS: Delivery 1.31×</li>
+<li>In-app: Engagement 0.86×</li>
+</ul>
+<h4 id="d4-4">D.4.4 Recommended actions and alerts</h4>
+<div class="tablewrap"><table><caption>Table D.12 - Recommended action rules (<code>actions</code>, portfolio-wide)</caption>
+
+<thead>
+<tr>
+<th>Item</th>
+<th>Rule</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[AFL Final] Double Entry push, 5.48% on 703K</td>
+<td>CTR ≥ push Star threshold → Scale, else Optimise</td>
+<td>Scale</td>
+</tr>
+<tr>
+<td>DIDIPAYS, 75.4% usage</td>
+<td>usage ≥ promo Star threshold → Scale, else Optimise</td>
+<td>Scale</td>
+</tr>
+<tr>
+<td>[Referral Comms] Post Trip Push, 1.55% on 1.04M</td>
+<td>fixed</td>
+<td>Optimise</td>
+</tr>
+<tr>
+<td>Push CTR falling as volume grows</td>
+<td>fixed text</td>
+<td>Monitor</td>
+</tr>
+<tr>
+<td>FORMUM, 2.4% usage on 49K</td>
+<td>fixed</td>
+<td>Review</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Monitor text (“6.7% → 3.0%, volume 3.6×”) compares different months. The like-for-like July figures are 6.74% → 3.60% on volume ×3.63.</p>
+<p><strong>Alerts.</strong> The four alerts are static texts written from verified findings:</p>
+<ul>
+<li>usage above redemptions on 6 codes;</li>
+<li>an SMS spike to 42.1% in January 2026;</li>
+<li>44.3% of in-app impressions unlabelled;</li>
+<li>NZ visible only in in-app.</li>
+</ul>
+<p>The rules that do run on every render are the usage anomaly, the tracking and delivery flags, the in-app coverage flag and the “small” flag.</p>
+<h4 id="d4-5">D.4.5 Intent badge</h4>
+<p><code>bmIntent</code> takes the first match:</p>
+<ol type="1">
+<li>Always-on placement (Always-on)</li>
+<li>Partnership (Partner)</li>
+<li>Safety/Service → Informational (Info)</li>
+<li>Retention/Onboarding → Lifecycle</li>
+<li>Referral or any offer → Incentive-driven (Incentive)</li>
+<li>Promotional (Promo)</li>
+<li>otherwise Unclassified (Untagged)</li>
+</ol>
+<p>Distribution across the 719 activities: Promotional 315, Incentive-driven 190, Lifecycle 87, Unclassified 65, Informational 32, Partnership 30.</p>
+</div></details>
+</section>
+<section id="ref-benchmark"><h2><span class="n">14</span>Like-for-like benchmark engine</h2><div class="rqtags"><span class="rq req">D.5</span></div><p>Comparable sets, quality gate, windows and bars, the placement mix for in-app, three worked examples and the Campaign Comparison model.</p>
+<details class="refd" id="d5"><summary>D.5 Cohort benchmark engine</summary><div class="refbody"><p>DiDi’s October feedback was that a pooled average is unfair. A 50%-off or free-ride offer earns very high clicks, while a safety reminder or a 10% offer earns fewer clicks but steadier real rides. OneView therefore judges each activity against comparable peers and scores engagement and conversion separately (F2.1, F3.1).</p>
+<p>Pauwels et al. (2009) argue that dashboard metrics need relevant comparators. OneView applies this with like-for-like pools and robust percentiles (median or P75), which outliers move less than a pooled mean. Percentiles use linear interpolation at (n − 1) × p (<code>bmPct</code>; Hyndman and Fan 1996, type 7).</p>
+<div class="tablewrap"><table><caption>Table D.13 - Benchmark rules (<code>bmBench</code>, <code>bmStatus</code>, <code>bmEnrich</code>)</caption>
+
+<thead>
+<tr>
+<th>Step</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Candidates</td>
+<td>activities vs activities, sends vs sends, codes vs codes; a send’s conversion uses its first linked code</td>
+</tr>
+<tr>
+<td>2. Pool</td>
+<td><strong>like</strong>: same comms type, offer vs non-offer, and at least one shared context (or both have none). <strong>cohort</strong>: activities passing current filters and tags (= <em>all</em> when none are set). <strong>all</strong>: no tag condition</td>
+</tr>
+<tr>
+<td>3. Channel</td>
+<td>engagement only: same lead channel and, for in-app, the same placement</td>
+</tr>
+<tr>
+<td>4. Quality gate</td>
+<td>never compared with itself. Peers need ≥ 1,000 exposures (engagement) or ≥ 100 redemptions and no anomaly (conversion). A subject below the gate is still scored and flagged “small”</td>
+</tr>
+<tr>
+<td>5. Window</td>
+<td>on peer start dates: whole extract; last 6 months (from 12 Feb 2026); the 90 days before the subject’s start; ± 45 days around start − 365</td>
+</tr>
+<tr>
+<td>6. Fallback</td>
+<td>a <em>like</em> or <em>cohort</em> pool with fewer than 3 values is replaced by <em>all</em> and flagged</td>
+</tr>
+<tr>
+<td>7. Status</td>
+<td>median (default) or P75; index = value ÷ benchmark: Above ≥ 1.10, Below ≤ 0.90, otherwise At</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Default pool by surface.</strong></p>
+<ul>
+<li>Explorer table: <em>My tag cohort</em>.</li>
+<li>Pop-up and Comparison: <em>Activities like this one</em>.</li>
+<li>Channel drawer: <em>My tag cohort</em> or <em>All</em>.</li>
+</ul>
+<p>The same activity can therefore read differently on different screens. For example, QUARTERBACK’s conversion is 0.85× in the pop-up (21 like codes) but 0.49× in the Explorer table (133 codes).</p>
+<p><strong>Placement.</strong> Each in-app plan takes the <code>resource_name</code> with the most impressions (639 plans). Otherwise it is inferred from DiDi’s plan prefixes, such as [PU], [PZ], [WZ] and In_Trip (80 plans, of which 40 remain unlabelled).</p>
+<p><strong>Placement mix (found in testing, fixed in v37).</strong> 34 of the 295 benchmarkable in-app-led activities have plans on more than one placement. QA test AF-36 found that their pooled CTR was being compared with the median of the largest plan’s placement alone. The dashboard now compares them like for like (<code>bmInappMix</code>, <code>bmMixCombine</code>, <code>bmBench</code>):</p>
+<ul>
+<li><code>expected CTR = Σ(impressions on placement p × benchmark of p) ÷ Σ impressions</code>, and <code>index = actual (pooled) CTR ÷ expected CTR</code>.</li>
+<li>Each placement’s benchmark uses the same pool, window, bar and fallback rules as above.</li>
+<li>When a multi-placement activity is a peer, its CTR on the placement being judged is used (<code>bmPlaceRate</code>).</li>
+<li>The pop-up, Comparison and Channels tab show the placement-by-placement table. A mixed activity is not ranked.</li>
+</ul>
+<p>Before → after at the Explorer default: <strong>25 / 2 / 7 → 7 / 1 / 26</strong> (Above / At / Below). 23 of 34 change verdict, and 16 other in-app activities move through the peer correction. A regression probe confirmed that only in-app engagement benchmarks moved; conversion is unaffected.</p>
+<p><strong>Own waves.</strong> Peers that share the subject’s [Name] prefix are listed apart from the others in the display only; the benchmark itself is unchanged.</p>
+<p><strong>Fallback wording.</strong> When a benchmark falls back, the pill tooltip and the “n =” line say so. Only the “Comparable set:” sentence still describes the like set.</p>
+<p><strong>Coverage at defaults.</strong></p>
+<ul>
+<li>77 of 568 engagement benchmarks fall back, and 9 of 175 conversion benchmarks.</li>
+<li>Engagement statuses: 214 Above, 122 At, 232 Below, 151 with no benchmark.</li>
+<li>Like-for-like vs one pooled benchmark: 92 of 568 activities (16%) change engagement verdict, and 33 rise from Below.</li>
+<li>Conversion statuses: 56 Above, 37 At, 76 Below, 6 Anomaly.</li>
+<li>No activity is SMS-led, so there is no SMS engagement benchmark at activity level.</li>
+</ul>
+<div class="tablewrap"><table><caption>Table D.14 - Benchmark medians by surface (whole extract; n includes the subject)</caption>
+
+<thead>
+<tr>
+<th>Lead channel / placement</th>
+<th>Pop-up and Explorer: median (n)</th>
+<th>P75</th>
+<th>Channel drawer: median (n)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Push CTR</td>
+<td>5.74% (94)</td>
+<td>6.92%</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Email open rate</td>
+<td>29.08% (123)</td>
+<td>32.54%</td>
+<td>-</td>
+</tr>
+<tr>
+<td>In-app Pop-up</td>
+<td>42.04% (72)</td>
+<td>47.51%</td>
+<td>41.98% (73)</td>
+</tr>
+<tr>
+<td>In-app Promotion zone</td>
+<td>2.56% (40)</td>
+<td>3.49%</td>
+<td>2.52% (48)</td>
+</tr>
+<tr>
+<td>In-app In-trip XPanel</td>
+<td>0.59% (106)</td>
+<td>0.84%</td>
+<td>0.58% (107)</td>
+</tr>
+<tr>
+<td>In-app Welfare zone</td>
+<td>0.30% (56)</td>
+<td>0.50%</td>
+<td>0.30% (56)</td>
+</tr>
+<tr>
+<td>Conversion (usage rate)</td>
+<td>54.58% (134)</td>
+<td>66.18%</td>
+<td>-</td>
+</tr>
+</tbody>
+</table></div>
+<p>The two surfaces pool differently. The pop-up and Explorer use only <em>in-app-led</em> activities, scored on their lead-channel rate. The Channel drawer (<code>bmDrawerCampaignsHtml</code>) uses <em>every</em> activity with at least 1,000 in-app impressions, scored on its in-app CTR on that placement. For Promotion zone, the drawer adds 8 email-led activities: the three World Cup ties (Türkiye, Egypt, Paraguay), two State of Origin activities, Black Friday, Score footy and AFL Rivalries (n = 48 vs 40). Medians are measured with the v37 placement-level CTRs. Always name the screen when quoting a median.</p>
+<h4 id="d5-1">D.5.1 Worked example - SYD airport discount push (<code>syd机场discount push</code>)</h4>
+<div class="tablewrap"><table><caption>Table D.15 - SYD airport push (verified live and in raw data)</caption>
+
+<thead>
+<tr>
+<th>Step</th>
+<th>Working</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Subject</td>
+<td>142 clicks ÷ 10,531 shown</td>
+<td>1.348%; Promotional, offer, Airport; push-led</td>
+</tr>
+<tr>
+<td>Like pool</td>
+<td>push, Promotional, offer, Airport, ≥ 1,000 shown: PER 1.053, MEL 1.101, BRI 1.160, ADL 1.148% (GC excluded, 746 shown)</td>
+<td>n = 4</td>
+</tr>
+<tr>
+<td>Benchmark and status</td>
+<td>median (1.101 + 1.148) ÷ 2 = 1.124% (P75 1.151%); 1.348 ÷ 1.124</td>
+<td>1.20× <strong>Above</strong>, rank 1 of 5</td>
+</tr>
+<tr>
+<td>Cohort (Airport preset)</td>
+<td>push activities in the tag cohort</td>
+<td>n = 7, median 1.160% → 1.16×</td>
+</tr>
+<tr>
+<td>All pool</td>
+<td>all push activities</td>
+<td>n = 93, median 5.873% → 0.23× <strong>Below</strong></td>
+</tr>
+<tr>
+<td>Other windows (all)</td>
+<td>6 months n = 36 → 0.31×; rolling 90 n = 24 → 0.29×; last year n = 17 → 0.23× (like falls back)</td>
+<td>-</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="d5-2">D.5.2 Worked example - [Velocity] Launch email (“[Velocity] Launch - PAX”)</h4>
+<div class="tablewrap"><table><caption>Table D.16 - [Velocity] Launch - PAX (verified live)</caption>
+
+<thead>
+<tr>
+<th>Step</th>
+<th>Working</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Subject</td>
+<td>3 email sends (dated 260617), 7,048,911 delivered</td>
+<td>28.30% open; Partnership, non-offer, no context</td>
+</tr>
+<tr>
+<td>Like pool</td>
+<td>email, Partnership, non-offer, no context</td>
+<td>n = 16, of which 15 are [Velocity] waves</td>
+</tr>
+<tr>
+<td>Benchmark and status</td>
+<td>median 34.96% (P75 55.73%); 28.30 ÷ 34.96</td>
+<td>0.81× <strong>Below</strong>, rank 11 of 17</td>
+</tr>
+<tr>
+<td>All pool</td>
+<td>122 email activities, median 29.09%</td>
+<td>0.97× <strong>At</strong>, rank 70 of 123</td>
+</tr>
+<tr>
+<td>Other windows (like)</td>
+<td>6 months n = 6 → 0.51×; rolling 90 n = 3 → 0.68×; last year falls back, n = 34 → 1.01×</td>
+<td>-</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="d5-3">D.5.3 Worked example - fallback: [Comms] Yes I Summer</h4>
+<div class="tablewrap"><table><caption>Table D.17 - Yes I Summer: mix-adjusted benchmark (v37, verified live)</caption>
+
+<thead>
+<tr>
+<th>Placement</th>
+<th>Share of impressions</th>
+<th>This activity CTR</th>
+<th>Placement median (n)</th>
+<th>Index</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Welfare zone</td>
+<td>67.2%</td>
+<td>0.28%</td>
+<td>0.32% (55)</td>
+<td>0.89×</td>
+</tr>
+<tr>
+<td>Promotion zone</td>
+<td>30.6%</td>
+<td>1.69%</td>
+<td>2.56% (40)</td>
+<td>0.66×</td>
+</tr>
+<tr>
+<td>Pop-up</td>
+<td>2.2%</td>
+<td>16.88%</td>
+<td>42.04% (72)</td>
+<td>0.40×</td>
+</tr>
+<tr>
+<td>Expected (impression-weighted)</td>
+<td>100%</td>
+<td>1.08% actual</td>
+<td>1.94% expected</td>
+<td><strong>0.56× Below</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Yes I Summer is in-app-led (45.75M impressions, 4 sends and 17 plans; Promotional, non-offer, Holiday + Airport). At the default pool it reads <strong>0.56× Below</strong>. In the pop-up like pool it reads <strong>0.59× Below</strong> (expected 1.84%): Welfare and Pop-up fall back to all peers, and Promotion zone uses 9 like peers with a median of 2.26%. Before v37 it read 3.09× against the Welfare median alone.</p>
+<p>Other cases verified in the pop-up (v37):</p>
+<ul>
+<li><strong>[DiDiHour]:</strong> 1.04× against 8 like peers; 0.86× against all; conversion 0.64×.</li>
+<li><strong>[AFL Final] Double Entry:</strong>
+<ul>
+<li>Engagement is <strong>0.40× Below</strong>: 5.40% vs 13.66% expected. That expectation combines Promotion zone (71.8% of impressions; 2.78% vs 2.52%, 1.10×) and Pop-up (28.2%; 12.07% vs 42.04%, 0.29×). It was 1.89× before v37.</li>
+<li>Conversion is unchanged at <strong>2.02× Above</strong> against 21 similar codes (1.11× against all codes).</li>
+</ul></li>
+<li><strong>QUARTERBACK:</strong>
+<ul>
+<li>Engagement is <strong>0.36× Below</strong>: 2.15% vs 5.96% expected (XPanel 0.53×, Promotion zone 0.77×, Pop-up 0.26×).</li>
+<li>Conversion is unchanged at 0.85×.</li>
+</ul></li>
+<li><strong>SORELOSER</strong> (email-led): the pop-up Channels tab’s in-app row reads <strong>0.89× Below</strong> (1.18% vs 1.32% expected for its four placements; 1.92× before v37).</li>
+</ul>
+<h4 id="d5-4">D.5.4 Campaign Comparison model (F2.2)</h4>
+<div class="tablewrap"><table><caption>Table D.18 - Comparison rules (<code>bmCmpViewSummary</code>, <code>bmCmpBar</code>, <code>bmCmpInsights</code>, <code>bmCmpDiffs</code>, <code>bmCmpSuggest</code>, <code>bmRenderCmpHeader</code>)</caption>
+
+<thead>
+<tr>
+<th>Element</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Selection</td>
+<td>2-5 items, from pins, ticked Explorer rows, “Compare top 3” or the topbar. The topbar defaults to the two largest comms activities in scope</td>
+</tr>
+<tr>
+<td>Pool</td>
+<td><em>Activities like each one</em> (default), <em>My tag cohort</em> or <em>All</em>; each item is judged against its own pool</td>
+</tr>
+<tr>
+<td>Like-for-like check</td>
+<td>✓ same / ≠ differs on lead channel (incl. placement), comms type, offer (tier and %) and market; ⚠ when two items share an active day</td>
+</tr>
+<tr>
+<td>7 bars</td>
+<td>reach (tick = cohort median); engagement rate; engagement vs benchmark (tick 1.00×); redemptions; usage rate; rides per 1,000; cost per used ride (modelled, lower is better)</td>
+</tr>
+<tr>
+<td>★ best</td>
+<td>given when at least 2 items have a value. No ★ on raw engagement rate when lead channels or placements differ. The header bolds only Reach, Clicks/opens and Conversions, never Revenue * or ROI *</td>
+</tr>
+<tr>
+<td>Takeaways</td>
+<td>winners on engagement index, usage rate and modelled cost per ride; scale caveat when another item reached 4× the winner; overlap days and shared cities; read-with-care notes (small samples, email opens, mixed intents)</td>
+</tr>
+<tr>
+<td>What differs</td>
+<td>offer, lead channel, channel mix, comms type, audience, launch day, send hour, run length, cities - shown only where items differ</td>
+</tr>
+<tr>
+<td>Next test</td>
+<td>start from the winner’s setup and change one variable at a time</td>
+</tr>
+<tr>
+<td>Suggest similar</td>
+<td>the active item’s like-pool peers, not yet pinned, closest by abs(log reach ratio); 6 listed, 2 added per click</td>
+</tr>
+<tr>
+<td>Trend tab</td>
+<td>aligned by launch day or calendar; weekly beyond 120 days; rate gaps below 200 (daily) or 1,000 (weekly) exposures; % of own peak when sizes differ by more than 20×</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every comparison result is labelled as observed, not causal.</p>
+</div></details>
+</section>
+<section id="ref-taxonomy"><h2><span class="n">15</span>Taxonomy and auto-tagger</h2><div class="rqtags"><span class="rq req">D.6</span></div><p>Tag dimensions and allowed values, the auto-tagging rules and their coverage.</p>
+<details class="refd" id="d6"><summary>D.6 Taxonomy and auto-tagger</summary><div class="refbody"><p>Tags form a small governed vocabulary (Acev et al. 2025). They are filled by transparent rules over the names DiDi already writes; nothing is relabelled by hand.</p>
+<div class="tablewrap"><table><caption>Table D.19 - Tag dimensions and data dictionary (<code>BM_VALUES</code>; counts = activities where any member carries the value)</caption>
+
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Values (activities)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Offer</td>
+<td>High &gt; 30% or free (3), Medium 11-30% (7), Low ≤ 10% (1), tier not recorded (195), Non-offer (521)</td>
+</tr>
+<tr>
+<td>Comms type</td>
+<td>Promotional 508, Partnership 34. Referral 6. Retention 85. Onboarding 6. Safety 6. Service 30. Unclassified 71</td>
+</tr>
+<tr>
+<td>Context (multi)</td>
+<td>Airport 26. Commute 7. Weather 0. Event 68. Holiday 43. Dining 15. Travel 242, None 351</td>
+</tr>
+<tr>
+<td>Audience</td>
+<td>New 6. Active 35. Dormant 67. All 33. Not recorded 587 (583 of 719 by the activity’s own tag)</td>
+</tr>
+<tr>
+<td>City (multi)</td>
+<td>8 AU cities, Rest of ANZ, Wellington, Christchurch</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Auto-tagger order</strong> (<code>bmAutoTag</code>; the full regex list is in <a href="walkthrough/#CP06a">CP06</a>):</p>
+<ol type="1">
+<li>Convention tokens win: <code>[Promo]</code>, <code>[Offer:10]</code>, <code>[Ctx:Airport]</code>, <code>[Aud:Active]</code>.</li>
+<li>Comms type, first match. Examples: “velocity” → Partnership, “recall” → Retention, “survey” → Service.</li>
+<li>Offer. Every code is an offer, as is any name containing an offer word. The tier comes from:
+<ul>
+<li>“nn%” in the name;</li>
+<li>“free ride” → High;</li>
+<li>a code ending in 10-99, e.g. TRVL10 → Low.</li>
+</ul></li>
+<li>Context, all matches kept. Examples: “airport/机场” → Airport, “AFL/FIFA” → Event, “summer” → Holiday.</li>
+<li>Audience, first match. Examples: “recall/silent” → Dormant, “welcome” → New, “growth” → Active, “national/pax” → All.</li>
+<li>Fallback. Anything with a code, an offer signal, a promotional word or a context is Promotional; anything else is Unclassified.</li>
+</ol>
+<p><strong>Inheritance.</strong> A send or plan linked to a code takes the code’s offer and %. An activity takes its lead member’s single-valued tags plus the union of all members’ contexts. This is why the Airport preset includes in-app-led activities such as Yes I Summer.</p>
+<p><strong>Overrides.</strong> Edit tags overrides cascade from an activity to its members and are stored in the browser.</p>
+<p><strong>Tag scope.</strong> Filters are OR within a dimension and AND across dimensions. <code>bmScopedData</code> rebuilds the Dashboard from the passing members’ daily rows; Actions and Alerts stay portfolio-wide.</p>
+<p>With every entity included, totals and the daily and monthly series reproduce exactly. Four outputs do not:</p>
+<ul>
+<li>SMS weekly bars (2 of 8 weeks);</li>
+<li>the hour heatmap (436 of 687 sampled campaigns);</li>
+<li>the city list (adds Geelong and Newcastle);</li>
+<li>the push leaderboard.</li>
+</ul>
+<div class="tablewrap"><table><caption>Table D.20 - Tag coverage of today’s history (<a href="walkthrough/#CP06a">CP06</a>)</caption>
+<thead>
+<tr>
+<th>Field</th>
+<th>Activities</th>
+<th>Sends</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Comms type (classified)</td>
+<td>654 (91%)</td>
+<td>1,246 (94%)</td>
+</tr>
+<tr>
+<td>Offer signal / known %</td>
+<td>205 (29%) / 11 (2%)</td>
+<td>93 (7%)</td>
+</tr>
+<tr>
+<td>Context, weather</td>
+<td>381 (53%), 0</td>
+<td>179 (13%)</td>
+</tr>
+<tr>
+<td>Audience</td>
+<td>136 (19%)</td>
+<td>924 (70%)</td>
+</tr>
+<tr>
+<td>City</td>
+<td>715 (99%)</td>
+<td>1,294 (97%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only seven codes carry an offer %: FREERIDESAT, FREERIDEWEDS, TRVL10, TRVL15, TRVL20, TREATYOURSELF20 and VELOCITY20.</p>
+<p><strong>Proposed naming convention</strong>, recognised before any keyword rule: <code>[Type][Offer:%][Ctx:Context][Aud:Audience] Campaign name - CITY - YYMMDD</code>, e.g. <code>[Promo][Offer:10][Ctx:Commute][Aud:Active] Wed PM Commute - SYD - 260805</code>. Putting the main campaign name first lets activities roll up to DiDi’s roughly 25-30 main campaigns. Table D.19 serves as the data dictionary for the tokens.</p>
+</div></details>
+</section>
+<section id="ref-trend"><h2><span class="n">16</span>Trend and diagnostics</h2><div class="rqtags"><span class="rq req">D.7</span></div><p>Period bucketing, baselines, anomaly flags and the trend diagnosis strip.</p>
+<details class="refd" id="d7"><summary>D.7 Trend and diagnostic analytics</summary><div class="refbody"><div class="tablewrap"><table><caption>Table D.21 - Period bucketing (<code>buildPeriodSeries</code>, <code>buildChannelSeries</code>)</caption>
+
+<thead>
+<tr>
+<th>Period</th>
+<th>Buckets</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Daily (Hourly falls back to Daily)</td>
+<td>409 days</td>
+<td>Date = All time shows the last 90 days; no row = a gap, not a zero</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>8 weeks, 22 Jun - 13 Aug 2026</td>
+<td>last week partial (4 days)</td>
+</tr>
+<tr>
+<td>Monthly / Quarterly</td>
+<td>14 months / Q3 ’25 - Q3 ’26</td>
+<td>Aug ’26 = 13 days; Q3 ’26 partial</td>
+</tr>
+<tr>
+<td>Year-on-year</td>
+<td>Jul and Aug, 2025 vs 2026</td>
+<td>not narrowed by Date</td>
+</tr>
+<tr>
+<td>Weekday / All</td>
+<td>Mon-Sun totals / range total</td>
+<td>-</td>
+</tr>
+</tbody>
+</table></div>
+<p>At Weekly and above, email’s bucket rate is an open rate, so email is held out of the portfolio rate and contribution. The daily email series is also an open rate, but the code treats it as clicks (<a href="#d12">§D.12</a>).</p>
+<p><strong>Reference lines</strong> are opt-in; the default is None.</p>
+<ul>
+<li><strong>Mean ± 1 SD</strong> uses the population SD.</li>
+<li><strong>Centred rolling average</strong> uses a 7-bucket window when there are 20 or more points, otherwise 3. It appears only when the series has at least twice the window, never for Weekday or YoY, and not below 640 px screen width.</li>
+</ul>
+<p><strong>Anomaly rule</strong> (<code>rollingAnomalies</code>): <code>z = (v − mean of the previous 4 buckets) ÷ their SD</code>, flagged when abs(z) ≥ 2.0. This is a Shewhart-style control rule (Montgomery 2019).</p>
+<p><strong>Trend Diagnosis Strip</strong> (<code>decomposeChange</code>). With E = V × r ÷ 100, the change splits exactly into three parts:</p>
+<p><code>ΔE = (V₁ − V₀) × r₀ ÷ 100 + V₀ × (r₁ − r₀) ÷ 100 + (V₁ − V₀) × (r₁ − r₀) ÷ 100</code></p>
+<p>The three terms are the volume contribution, the rate contribution and the interaction. The larger of the first two labels the change “volume-led” or “rate-led”. A footer states that the decomposition does not establish causality.</p>
+<p>At the default view: 3 Aug 37.24M → 10 Aug 14.98M (−59.8%), split as volume −209K, rate +37.0K and interaction −22.1K. The 10 Aug bucket is the partial 4-day week, so this headline is a calendar artefact.</p>
+<p><strong>Volume-Rate tab</strong> (<code>saturationSignal</code>): the Pearson r between monthly volume and rate, plus the volume-weighted rate in each volume tercile. It is framed as an observed relationship, not saturation, because the data has no exposure-per-user field.</p>
+<div class="tablewrap"><table><caption>Table D.22 - Observed volume-rate relationship (14 months)</caption>
+<thead>
+<tr>
+<th>Channel</th>
+<th>r</th>
+<th>Rate: low → mid → high volume months</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Push</td>
+<td>−0.73</td>
+<td>6.27% → 5.51% → 4.06%</td>
+</tr>
+<tr>
+<td>In-app</td>
+<td>−0.61</td>
+<td>0.89% → 0.73% → 0.63%</td>
+</tr>
+<tr>
+<td>Email</td>
+<td>+0.29</td>
+<td>25.17% → 28.33% → 29.88%</td>
+</tr>
+<tr>
+<td>SMS</td>
+<td>+0.18</td>
+<td>3.74% → 6.54% → 13.73%</td>
+</tr>
+</tbody>
+</table></div>
+</div></details>
+</section>
+<section id="ref-commercial"><h2><span class="n">17</span>Commercial layer: actual, modelled, assumed</h2><div class="rqtags"><span class="rq req">D.8</span> <span class="rq req">E.1</span></div><p>The rate card behind every modelled cost and return, and which figures are actual, modelled or assumed.</p>
+<details class="refd" id="d8"><summary>D.8 Commercial (modelled) layer</summary><div class="refbody"><p>There is no spend, cost or subsidy field. Every commercial figure comes from the rate card and is labelled <em>modelled</em> wherever it appears.</p>
+<div class="tablewrap"><table><caption>Table D.23 - Rate card and modelled formulas</caption>
+
+<thead>
+<tr>
+<th>Item</th>
+<th>Default</th>
+<th>Formula</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Subsidy per redemption</td>
+<td>A$6.00</td>
+<td>cost = redemptions × subsidy</td>
+<td>Cost card, budget, cost per ride</td>
+</tr>
+<tr>
+<td>Margin per redemption</td>
+<td>A$11.00</td>
+<td>revenue = redemptions × margin</td>
+<td>Return, Revenue *</td>
+</tr>
+<tr>
+<td>In-app CPM (notional)</td>
+<td>A$6.00</td>
+<td>show_pv ÷ 1,000 × CPM</td>
+<td>Heatmap cost</td>
+</tr>
+<tr>
+<td>Fixed CPMs (not in Configure)</td>
+<td>email A$0.30, push A$2.00, SMS A$45.00</td>
+<td>exposure ÷ 1,000 × CPM</td>
+<td>Heatmap cost (source not documented)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>ROI is constant:</strong> (R × m − R × s) ÷ (R × s) = (m − s) ÷ s = 11 ÷ 6 − 1 = <strong>+83%</strong>, for every campaign, period and filter. The “A$6.00/conv” and “1.83× return” arrows are fixed for the same reason, and the ROI * column in Comparison cannot rank campaigns.</p>
+<p><strong>Budget pacing</strong> (<code>bmBudgetForOverview</code>). Spent is the actual spend if entered, otherwise modelled spend; % used = spent ÷ budget. When the budget period runs past 13 Aug 2026:</p>
+<ul>
+<li>% elapsed = (13 Aug − start + 1) ÷ period days;</li>
+<li>the line turns <strong>amber</strong> when % used exceeds % elapsed by more than 5 points;</li>
+<li>it turns <strong>red</strong> when % used exceeds 100%.</li>
+</ul>
+<p>A period that ends inside the data shows % used only.</p>
+<p>Verified examples:</p>
+<ul>
+<li>Q3 2026, A$1.5M budget: 72% used vs 48% elapsed → amber.</li>
+<li>Q3 2026, A$1.0M budget: 108% used, A$77K over → red.</li>
+</ul>
+<p><strong>With real spend</strong> (the Phase 3 spend and subsidy fields reserved in Fact_PaidMedia), these become measured: actual spend, cost per ride, CPC and CPM (Table D.8), and a campaign-specific ROI.</p>
+</div></details>
+<details class="refd" id="e1"><summary>E.1 Actual, modelled and assumed figures</summary><div class="refbody"><div class="tablewrap"><table><caption>Table E.1 - Which figures are measured, modelled, illustrative or estimated</caption>
+
+<thead>
+<tr>
+<th>Type</th>
+<th>Examples used in this report</th>
+<th>Basis</th>
+<th>How it is labelled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Measured</td>
+<td>447.8M comms delivered (email 264.65M, push 136.34M, SMS 46.77M); email open rate 28.47%; push CTR 4.84% (clicked ÷ shown); SMS link CTR 8.70%; 2.03B in-app impressions at 0.71% CTR; 1.28M redemptions and 720,688 usages (56.4% usage rate) on 175 codes</td>
+<td>Raw daily rows in the extract</td>
+<td>Plain figure</td>
+</tr>
+<tr>
+<td>Measured, then derived by rules</td>
+<td>Reach 2.37B across the extract (exposure basis per channel, see E.6); 719 activities; benchmark indices such as the SYD airport push at 1.20× against 4 like-for-like peers</td>
+<td>Transparent rules applied to measured rows</td>
+<td>“Prototype model” chip on benchmark surfaces: an observed benchmark, not a trained forecast</td>
+</tr>
+<tr>
+<td>Modelled</td>
+<td>Cost A$160K per week (average of the 8 weekly buckets in the default view); Return +83% ROI (1.83×, identical for every campaign by construction); budget spent; cost per used ride; heatmap modelled cost</td>
+<td>Configure rate card: subsidy A$6.00, margin A$11.00, in-app CPM A$6.00. Heatmap also uses fixed CPMs not shown in Configure: email A$0.30, push A$2.00, SMS A$45.00 per 1,000 (source not documented)</td>
+<td>“Modelled” tag on screen</td>
+</tr>
+<tr>
+<td>Illustrative</td>
+<td>4 alert texts; 3 of the 5 recommended actions; the KPI reconciliation panel (0.00% variance); 8 sample runs in History &amp; Logs; the Run now console</td>
+<td>Scripted in the prototype to show how the feature would work</td>
+<td>Described as illustrative in this report</td>
+</tr>
+<tr>
+<td>Estimated</td>
+<td>A$42,000 build; US$5,793.60 a year to run at US list prices, assuming Microsoft 365 E3 (Final Report Table 10)</td>
+<td>Typical day rates; Microsoft list prices</td>
+<td>“Estimate” (see E.5)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Assumptions behind the figures and the design:</p>
+<ol type="1">
+<li><strong>Representative extract.</strong> The 13.5-month extract represents DiDi’s normal campaign activity. No validation against DiDi’s own reports was possible.</li>
+<li><strong>Usage rate.</strong> DiDi’s “usage rate” is usages ÷ redemptions. A value above 100% is treated as a data-quality anomaly (6 codes, e.g. GOQLD 110.6%) and is never corrected silently.</li>
+<li><strong>Rate card.</strong> Subsidy, margin and CPM values are placeholders for DiDi Finance’s real figures.</li>
+<li><strong>Exports.</strong> Exports stay console-based CSVs (R7), and the bot can use a shared, view-only, vaulted credential.</li>
+<li><strong>Microsoft stack.</strong> DiDi already runs Microsoft 365 and Entra ID. Fabric capacity and the Power Automate bot licence are additional (to confirm with DiDi IT).</li>
+<li><strong>Offer tiers.</strong> Tiers follow DiDi’s feedback: Low ≤10%, Medium 11-30%, High &gt;30% or free ride.</li>
+<li><strong>Benchmark rules.</strong> The rules (±10% bands, at least 1,000 exposures, at least 100 redemptions for conversion, at least 3 peers) are team defaults. DiDi can change all of them in Configure.</li>
+</ol>
+</div></details>
+</section>
+<section id="ref-insights"><h2><span class="n">18</span>Top performer insights and export</h2><div class="rqtags"><span class="rq req">D.9</span></div><p>How the insight cells pick a top performer, send time, channel and offer sweet spot, and what the exports contain.</p>
+<details class="refd" id="d9"><summary>D.9 Top performer insights and export</summary><div class="refbody"><div class="tablewrap"><table><caption>Table D.24 - Insight rules (<code>renderBenchInsights</code>, current cohort) and values at defaults</caption>
+
+<thead>
+<tr>
+<th>Insight</th>
+<th>Rule</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top performer</td>
+<td>highest engagement index with ≥ 10,000 exposures</td>
+<td>Travel AGB_102602502_691870701 (in-app), 13.32× (3.86% vs 0.29%)</td>
+</tr>
+<tr>
+<td>Best send time</td>
+<td>hourly push sample; hour needs ≥ 2,000 shows, weekday ≥ 5,000</td>
+<td>Saturday 19:00 (87 activities sampled)</td>
+</tr>
+<tr>
+<td>Best launch day / channel / audience</td>
+<td>highest median index; groups of at least 2</td>
+<td>Monday 1.05× (n = 120); Email 1.00× (n = 123); New riders 1.40× (n = 3)</td>
+</tr>
+<tr>
+<td>Offer sweet spot</td>
+<td>known-% codes with ≥ 100 redemptions, pooled by %; best usage ÷ %</td>
+<td>20% off: 47.2%, 2.36 pts per 1% off</td>
+</tr>
+<tr>
+<td>Best converter</td>
+<td>highest conversion index with ≥ 100 redemptions</td>
+<td>CSAUNSWOFFER 92.0% on 225 (1.69×)</td>
+</tr>
+</tbody>
+</table></div>
+<p>These insights are observed patterns, and small groups such as n = 3 are hypotheses rather than findings.</p>
+<p><strong>Exports.</strong> All are UTF-8 CSV:</p>
+<ul>
+<li><strong>Activities:</strong> 719 rows × 30 columns (tags, benchmark, n, pool, both statuses and indices).</li>
+<li><strong>Sends:</strong> 1,329 rows × 21 columns (adds canvas_id and the linked code).</li>
+<li><strong>Promo offers:</strong> 175 rows × 17 columns (usage per 1% off, modelled cost per ride).</li>
+<li><strong>Comparison:</strong> 30 columns.</li>
+<li><strong>Spec template</strong> (<code>exportBenchSpec</code>): 16 fields describing the cohort’s top performer, from a suggested convention name to the benchmark to beat.</li>
+</ul>
+</div></details>
+</section>
+<section id="ref-quality"><h2><span class="n">19</span>Data quality, parameters and limits</h2><div class="rqtags"><span class="rq req">D.10</span> <span class="rq req">D.11</span> <span class="rq req">D.12</span></div><p>Validation and reconciliation rules, every editable parameter with its default, and the limitations and validity notes.</p>
+<details class="refd" id="d10"><summary>D.10 Data-quality and reconciliation rules</summary><div class="refbody"><p>The rules cover the completeness, validity and consistency dimensions common to data-quality frameworks (Miller et al. 2025).</p>
+<div class="tablewrap"><table><caption>Table D.25 - Data-quality rules</caption>
+
+<thead>
+<tr>
+<th>Rule</th>
+<th>Detection</th>
+<th>Handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Schema mismatch</td>
+<td>header check per source</td>
+<td>quarantine; deliver the rest (shown in the prototype’s illustrative run log, 07 Sep)</td>
+</tr>
+<tr>
+<td>Usage &gt; redemptions</td>
+<td>per code</td>
+<td>Anomaly; excluded from benchmarks and the quadrant: GOQLD 110.6%, ACYA2025 121.7%, MUMSU2026 110.2%, WATCHPARTY 105.6%, YESICOMMUTEBRIS2 102.5%, ACYA2026 101.1%</td>
+</tr>
+<tr>
+<td>Unlabelled in-app</td>
+<td>blank resource_name</td>
+<td>kept in totals; placement inferred from plan name where possible</td>
+</tr>
+<tr>
+<td>Provisional join</td>
+<td>no canvas_id on promo</td>
+<td>code-in-name + date overlap (<a href="#d2-3">§D.2.3</a>); conversion never split by channel</td>
+</tr>
+<tr>
+<td>Small sample</td>
+<td>&lt; 1,000 exposures or &lt; 100 redemptions</td>
+<td>flagged; never a benchmark member</td>
+</tr>
+<tr>
+<td>Tracking / delivery</td>
+<td>click-of-open &lt; 1%; delivery &lt; 60%</td>
+<td>channel status Investigate</td>
+</tr>
+<tr>
+<td>Reconciliation</td>
+<td>(serving − base) ÷ base for four headline totals</td>
+<td>0.00% shown, but both columns read the same dataset, so the panel is illustrative. The 8 Sep output matches raw row counts</td>
+</tr>
+</tbody>
+</table></div>
+<p>The run log’s “1,204 duplicate rows removed” is not cited: <code>transform.py</code> has no de-duplication step.</p>
+</div></details>
+<details class="refd" id="d11"><summary>D.11 Parameters</summary><div class="refbody"><div class="tablewrap"><table><caption>Table D.26 - Configurable and fixed parameters</caption>
+
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Drives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Star thresholds: push CTR / promo usage</td>
+<td>3.5% / 50%</td>
+<td>quadrants; actions 1-2</td>
+</tr>
+<tr>
+<td>Efficiency “above” / contribution “high”</td>
+<td>1.20× / 15%</td>
+<td>channel status; heatmap</td>
+</tr>
+<tr>
+<td>Anomaly sensitivity / heatmap red</td>
+<td>2.0σ / 0.85×</td>
+<td>trend markers; heatmap colours</td>
+</tr>
+<tr>
+<td>Subsidy / margin / in-app CPM</td>
+<td>A$6.00 / A$11.00 / A$6.00</td>
+<td>all modelled figures</td>
+</tr>
+<tr>
+<td>Above / Below bands</td>
+<td>+10% / −10%</td>
+<td>every benchmark status</td>
+</tr>
+<tr>
+<td>Minimum exposures / redemptions / peers</td>
+<td>1,000 / 100 / 3</td>
+<td>quality gates, fallback, top performer (10× exposures)</td>
+</tr>
+<tr>
+<td>Budget periods; tag overrides</td>
+<td>none</td>
+<td>Budget &amp; spend; tags</td>
+</tr>
+<tr>
+<td>Fixed in code</td>
+<td>delivery 60%; click-of-open 1%; 60-day split; −3 / +14-day grace; abs(skew) ≥ 1; 4-bucket anomaly window; placement Healthy at 2% CTR; fixed CPMs</td>
+<td>as described above</td>
+</tr>
+</tbody>
+</table></div>
+<p>Configure values are saved per browser (<code>oneview_config_v2</code>) and apply live.</p>
+</div></details>
+<details class="refd" id="d12"><summary>D.12 Limitations and validity notes</summary><div class="refbody"><ol type="1">
+<li><strong>Observed, not forecast.</strong> Medians and P75 values describe a 13.5-month extract and carry the “Prototype model” chip. Re-validate them on full history before using them as targets.</li>
+<li><strong>Small samples.</strong> Like-pools can be tiny: SYD has n = 4, and [Velocity] has n = 16, mostly its own waves. Fallbacks are common, especially for the last-year window (only 20 of 568 have their own). A single peer can flip a status near the ±10% bands.</li>
+<li><strong>Correlation, not causation.</strong> With no holdout there is no lift claim. Multi-touch attribution needs user-level paths (Xue et al. 2026).</li>
+<li><strong>Grouping.</strong> Activities depend on name hygiene and on codes appearing in names. Conversion is never attributed to a channel.</li>
+<li><strong>Partial periods.</strong> The last week (4 days) and Aug ’26 (13 days) are partial. The Overview cards average 8 weekly buckets: Reach 34.10M, Engage 2.47M and Convert 26.6K. Over the whole extract the weekly means are 40.56M, 1.62M and 21.9K. The partial week also drives the default “−59.8%” and the “vs prior” figures. Flag or exclude partial buckets.</li>
+<li><strong>Fixed before handover (22-23 October 2026).</strong>
+<ul>
+<li>The Overview Reach caption now names the exposure sum: email delivered, push shown, SMS with a link, in-app impressions.</li>
+<li>The Engage caption now says it includes email opens, and the arrows read “per 100 exposures” and “per 100 engagements”.</li>
+<li>At Period = Daily, email opens were treated as clicks (the Email card showed 317K “avg clicks”, 4.18× efficiency and 87.5% contribution). Email now stays on its open-rate basis at every grain, so at Daily the Email card shows its whole-extract clicks and push reads 3.31×.</li>
+<li>The guide now states that the funnel arrows use ▲ = green and that the trend’s default baseline is None.</li>
+</ul></li>
+<li><strong>Placement mix (AF-36) - fixed in v37, regression-tested.</strong> In-app engagement for multi-placement activities is now judged against a mix-adjusted expected CTR (<a href="#d5">§D.5</a>). Some limits remain:
+<ul>
+<li>the pooled CTR is still the activity’s real CTR;</li>
+<li>placement is still the largest resource per plan, and 40 plans are unlabelled;</li>
+<li>the mix uses whole-extract impressions per placement.</li>
+</ul></li>
+<li><strong>Prototype only.</strong> Settings live in one browser. Roles are stored but not enforced. The Vercel site is a public demo; production sits behind DiDi’s Entra ID SSO.</li>
+<li><strong>Coverage.</strong> NZ appears in in-app data only, the hourly push data is a sample, audience is inferred from names (19% of activities), and weather is absent.</li>
+<li><strong>Design rationale.</strong> Indices (1.00× = benchmark) avoid comparing different denominators directly, which keeps the cognitive load of a multi-channel view manageable (Burnay et al. 2024). The Reach → Engage → Convert → Cost → Return funnel maps onto DiDi’s Brand Health Funnel and campaign measurement pillars (DiDi Australia &amp; New Zealand 2026; Lemon and Verhoef 2016).</li>
+</ol>
+</div></details>
+</section>
+<section id="ref-phase4"><h2><span class="n">20</span>Designed, not built: Phase 4 models</h2><div class="rqtags"><span class="rq req">D.13</span></div><p>The machine-learning models designed for a later phase; none runs in the prototype.</p>
+<details class="refd" id="d13"><summary>D.13 Designed, not built: Phase 4 models</summary><div class="refbody"><p>None of these models runs in the prototype. They are Phase 4 (ML and recommendations) design intent, and each needs data the extract lacks.</p>
+<div class="tablewrap"><table><caption>Table D.27 - Phase 4 models (designed, not built)</caption>
+
+<thead>
+<tr>
+<th>Model</th>
+<th>Purpose</th>
+<th>Missing inputs</th>
+<th>Phase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forecast and pacing</td>
+<td>predict redemptions and spend; plan vs actual</td>
+<td>≥ 24 months of history; real spend; campaign plan</td>
+<td>3 (pacing), 4 (forecast)</td>
+</tr>
+<tr>
+<td>Uplift / propensity</td>
+<td>incremental rides; cost per incremental ride (F3.2)</td>
+<td>user-level exposure; holdout groups</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Anomaly detection (ML)</td>
+<td>replace the fixed z-score with a learned seasonal baseline</td>
+<td>longer daily history; incident labels</td>
+<td>4 (proposed)</td>
+</tr>
+<tr>
+<td>Next-best-action / auto Scale-Pause</td>
+<td>recommend channel, offer, timing</td>
+<td>spend; holdout results; user-level responses</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Multi-touch attribution</td>
+<td>credit conversions across channels</td>
+<td>user-level paths; canvas_id on promo (Xue et al. 2026)</td>
+<td>4 (proposed)</td>
+</tr>
+</tbody>
+</table></div>
+</div></details>
+</section>
+<section id="ref-glossary"><h2><span class="n">21</span>Glossary and references</h2><div class="rqtags"><span class="rq req">E.7</span> <span class="rq req">Sources</span></div><p>Terms used across OneView and the sources cited in this appendix.</p>
+<details class="refd" id="e7"><summary>E.7 Glossary</summary><div class="refbody"><div class="tablewrap"><table><caption>Table E.7 - Terms used in OneView and this report</caption>
+
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Activity</td>
+<td>OneView’s grouped unit: sends sharing a cleaned name, plus linked promo codes and in-app plans (E.3). Not a DiDi main campaign</td>
+</tr>
+<tr>
+<td>Send (canvas)</td>
+<td>One POPE email, push or SMS canvas</td>
+</tr>
+<tr>
+<td>In-app plan</td>
+<td>One in-app plan on a placement</td>
+</tr>
+<tr>
+<td>Placement</td>
+<td>Where an in-app ad shows: Pop-up, Promotion zone, Welfare zone, In-trip XPanel</td>
+</tr>
+<tr>
+<td>Lead channel</td>
+<td>The channel with the largest volume in an activity; the activity is benchmarked on it</td>
+</tr>
+<tr>
+<td>Comparable set (peers)</td>
+<td>The activities a value is judged against: “like this one” (same comms type, offer versus non-offer, at least one shared context or both with no context, same lead channel and placement; a multi-placement in-app activity is judged against the impression-weighted expected CTR of its placements), “my tag cohort” (header tags and filters) or “all” (same channel)</td>
+</tr>
+<tr>
+<td>Like-for-like</td>
+<td>A comparison in which those attributes match, or a check that lists what still differs</td>
+</tr>
+<tr>
+<td>Median (P50) and P75</td>
+<td>The middle peer; the value 75% of peers sit below (a stretch bar)</td>
+</tr>
+<tr>
+<td>Index</td>
+<td>Rate ÷ benchmark: Above ≥ 1.10, Below ≤ 0.90, otherwise At benchmark</td>
+</tr>
+<tr>
+<td>Engagement rate</td>
+<td>Email open rate; push clicks ÷ shown; SMS link clicks ÷ SMS with a link; in-app clicks ÷ impressions</td>
+</tr>
+<tr>
+<td>Conversion (usage rate)</td>
+<td>Usages ÷ redemptions for a promo code</td>
+</tr>
+<tr>
+<td>Usage per 1% off</td>
+<td>Usage rate ÷ offer %, a normalised discount return</td>
+</tr>
+<tr>
+<td>Reach</td>
+<td>Exposure on each channel’s basis, summed (E.6, row 1)</td>
+</tr>
+<tr>
+<td>Measured, modelled, illustrative</td>
+<td>From the data; from the rate card; scripted to show a feature (E.1)</td>
+</tr>
+<tr>
+<td>Quarantine</td>
+<td>Holding a file that fails validation while the other sources still load</td>
+</tr>
+<tr>
+<td>Raw layer and serving layer</td>
+<td>Unchanged dated source files; the governed tables OneView reads</td>
+</tr>
+<tr>
+<td>reporting_long</td>
+<td>The long-form serving table: one row per campaign × channel × metric × period</td>
+</tr>
+<tr>
+<td>Canonical schema</td>
+<td>The common field names every source is mapped to</td>
+</tr>
+<tr>
+<td>Auto-tagger</td>
+<td>Rules that read tags from names, convention tokens first</td>
+</tr>
+<tr>
+<td>Intent badge</td>
+<td>Incentive, Promo, Info, Partner, Lifecycle, Always-on or Untagged, read from the tags and name</td>
+</tr>
+<tr>
+<td>Prototype model chip</td>
+<td>A label marking a benchmark or diagnostic as an observed statistic, not a trained model</td>
+</tr>
+<tr>
+<td>CRDA</td>
+<td>Campaign Reporting Data Automation, the pipeline beneath OneView</td>
+</tr>
+<tr>
+<td>RPA, MFA, SSO</td>
+<td>Robotic Process Automation; multi-factor authentication; single sign-on (Microsoft Entra ID)</td>
+</tr>
+</tbody>
+</table></div>
+</div></details>
+<details class="refd" id="refs-list"><summary>References used in this appendix</summary><div class="refbody"><p>Acev D, Biyani S, Rieder F, Aldenhoff TT, Blazevic M, Riehle DM and Wimmer MA (2025) ‘Systematic analysis of data governance frameworks and their relevance to data trusts’, <em>Management Review Quarterly</em>, doi:10.1007/s11301-025-00545-1.</p>
+<p>Burnay C, Lega M and Bouraga S (2024) ‘Business intelligence and cognitive loads: proposition of a dashboard adoption model’, <em>Data &amp; Knowledge Engineering</em>, 152:102310, doi:10.1016/j.datak.2024.102310.</p>
+<p>Harby AA and Zulkernine F (2025) ‘Data Lakehouse: a survey and experimental study’, <em>Information Systems</em>, 127:102460, doi:10.1016/j.is.2024.102460.</p>
+<p>DiDi Australia &amp; New Zealand (2026) ‘DiDi RMIT capstone project’ [PowerPoint slides], ISYS3303 Business Information Technology Project, RMIT University, Melbourne.</p>
+<p>Hyndman RJ and Fan Y (1996) ‘Sample quantiles in statistical packages’, <em>The American Statistician</em>, 50(4):361-365, doi:10.1080/00031305.1996.10473566.</p>
+<p>Kimball R and Ross M (2013) <em>The data warehouse toolkit: the definitive guide to dimensional modeling</em>, 3rd edn, Wiley, Indianapolis.</p>
+<p>Lemon KN and Verhoef PC (2016) ‘Understanding customer experience throughout the customer journey’, <em>Journal of Marketing</em>, 80(6):69-96, doi:10.1509/jm.15.0420.</p>
+<p>Miller R, Chan SHM, Whelan H and Gregório J (2025) ‘A comparison of data quality frameworks: a review’, <em>Big Data and Cognitive Computing</em>, 9(4):93, doi:10.3390/bdcc9040093.</p>
+<p>Montgomery DC (2019) <em>Introduction to statistical quality control</em>, 8th edn, Wiley, Hoboken.</p>
+<p>Pauwels K, Ambler T, Clark BH, LaPointe P, Reibstein D, Skiera B, Wierenga B and Wiesel T (2009) ‘Dashboards as a service: why, what, how, and what research is needed?’, <em>Journal of Service Research</em>, 12(2):175-189, doi:10.1177/1094670509344213.</p>
+<p>Wickham H (2014) ‘Tidy data’, <em>Journal of Statistical Software</em>, 59(10):1-23, doi:10.18637/jss.v059.i10.</p>
+<p>Xue T, Zhai P, Yang Y and Li Y (2026) ‘Deep learning for multi-touch attribution in online advertising: a comparative study’, <em>Information Systems Frontiers</em>, doi:10.1007/s10796-026-10800-9.</p>
+</div></details>
+</section>
+
+  </main>
+
+  <div class="foot">
+    <b>OneView | Metrics &amp; Method Guide.</b> Companion to the OneView dashboard and its <a href="walkthrough/">annotated walkthrough</a>.
+    All actual figures are computed from the RMIT-supplied, anonymised DiDi dataset (1 Jul 2025 - 13 Aug 2026, 409 days) and checked against the source files.
+    Figures marked <span class="pill mod">modelled</span> are illustrative assumptions (no cost field is supplied) and are labelled wherever they appear.
+    Team 8 | RMIT ISYS3303 | DiDi ANZ Campaign Reporting Framework.
+  </div>
+</div>
+
+<script>
+(function(){
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var r=document.documentElement, cur=r.getAttribute('data-theme');
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    r.setAttribute('data-theme', cur ? (cur==='dark'?'light':'dark') : (dark?'light':'dark'));
+  });
+  var links=Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var secs=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){ var y=window.scrollY+90, best=0; secs.forEach(function(s,i){ if(s&&s.offsetTop<=y) best=i; }); links.forEach(function(a,i){ a.classList.toggle('on',i===best); }); }
+  window.addEventListener('scroll',spy,{passive:true}); spy();
+  function openTarget(){ var id=location.hash.slice(1); if(!id) return; var t=document.getElementById(id); if(!t) return;
+    var d=t.closest('details'); while(d){ d.open=true; d=d.parentElement&&d.parentElement.closest('details'); }
+    if(t.tagName==='DETAILS') t.open=true; setTimeout(function(){ t.scrollIntoView({block:'start'}); },0); }
+  window.addEventListener('hashchange',openTarget); openTarget();
+
+})();
+</script>
+</body>
+</html>

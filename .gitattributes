@@ -1,0 +1,2 @@
+# Keep every file byte-for-byte as committed (verify compares bytes; no CRLF conversion on Windows)
+* -text

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DiDi Intranet — Logs / Run history (RPA)</title>
+<style>
+  :root{
+    --orange:#FF6D2E; --orange-d:#E9551A; --ink:#1d2230; --muted:#6b7280;
+    --line:#e7e9ee; --bg:#f4f5f8; --card:#ffffff; --green:#1f9d64; --amber:#d98a00; --red:#d0402c;
+    --sidebar:#131a2b;--surface:#ffffff;--th:#fafbfc;--line-soft:#f1f2f6;--tint:#fff2ea;--chip:#eef1f6;--code:#f4f5f8;--inputbd:#ccd0da;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  a{color:inherit;text-decoration:none}
+  .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+  .side{background:var(--sidebar);color:#c7cde0;padding:18px 14px;display:flex;flex-direction:column;gap:4px}
+  .brand{display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;font-size:18px;padding:6px 8px 16px}
+  .brand .dot{width:24px;height:24px;border-radius:7px;background:var(--orange);display:inline-block}
+  .side small{color:#7c85a3;padding:0 8px 10px;font-size:11px;letter-spacing:.4px;text-transform:uppercase}
+  .nav{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;font-size:14px;color:#aeb6d0}
+  .nav .ic{width:16px;text-align:center;opacity:.85}
+  .nav:hover{background:#1d2540;color:#fff}
+  .nav.active{background:var(--orange);color:#fff;font-weight:600}
+  .side .spacer{flex:1}
+  .side .me{display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid #232c47;margin-top:8px}
+  .avatar{width:30px;height:30px;border-radius:50%;background:#33406b;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+
+  .main{display:flex;flex-direction:column;min-width:0}
+  .top{background:var(--surface);border-bottom:1px solid var(--line);padding:14px 26px;display:flex;align-items:center;justify-content:space-between}
+  .crumb{font-size:12px;color:var(--muted)} .crumb b{color:var(--ink)}
+  .top h1{margin:2px 0 0;font-size:19px}
+  .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer}
+  .wrap{padding:22px 26px;display:flex;flex-direction:column;gap:18px}
+
+  .bar{display:flex;gap:10px;align-items:center}
+  .search{flex:1;padding:10px 13px;border:1px solid var(--line);border-radius:9px;font-size:13.5px;background:var(--surface)}
+  .chipf{padding:8px 13px;border:1px solid var(--line);border-radius:9px;font-size:13px;color:var(--muted);background:var(--surface)}
+  .chipf.on{background:var(--tint);color:var(--orange-d);border-color:#ffd1ba;font-weight:600}
+
+  .grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+  .card h3{margin:0;padding:14px 18px;font-size:15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .card h3 .mut{font-weight:400;color:var(--muted);font-size:12px}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--th)}
+  td{padding:12px 16px;border-bottom:1px solid var(--line-soft)}
+  tr.run{cursor:pointer} tr.run:hover td{background:var(--th)} tr.run.on td{background:var(--tint)}
+  tr:last-child td{border-bottom:0}
+  .trg{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px} .trg.sch{background:#eef0fb;color:#4b57b8}.trg.man{background:var(--chip);color:#5b6472}
+  .res{font-weight:600;font-size:12.5px} .res.ok{color:var(--green)}.res.part{color:var(--amber)}.res.err{color:var(--red)}
+  .dot-s{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.ok{background:var(--green)}.part{background:var(--amber)}.err{background:var(--red)}
+
+  /* console log viewer */
+  .term{background:#0f1626;color:#cdd6f0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.85;padding:14px 16px;max-height:430px;overflow:auto}
+  .term .t{color:#6b7ba6} .term .g{color:#57d9a3} .term .a{color:#e6b455} .term .b{color:#7aa2f7}
+  .foot{color:var(--muted);font-size:11.5px;text-align:center;padding:6px 0 26px}
+  @media(max-width:960px){.grid{grid-template-columns:1fr}.app{grid-template-columns:1fr}.side{display:none}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6e9f2;--muted:#9aa4bd;--line:#293252;--bg:#0e1424;--card:#161d30;--surface:#161d30;--th:#1c2438;--line-soft:#232c46;--tint:#2b2233;--chip:#232c46;--code:#1c2438;--inputbd:#3a4463;}}
+:root[data-theme="dark"]{--ink:#e6e9f2;--muted:#9aa4bd;--line:#293252;--bg:#0e1424;--card:#161d30;--surface:#161d30;--th:#1c2438;--line-soft:#232c46;--tint:#2b2233;--chip:#232c46;--code:#1c2438;--inputbd:#3a4463;}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="dot"></span> DiDi&nbsp;<span style="color:#7c85a3;font-weight:600">Intranet</span></div>
+    <small>DiDi Intranet · Marketing Ops</small>
+    
+    <a class="nav" href="console_mockup.html"><span class="ic">🤖</span> RPA Console</a>
+    <a class="nav" href="configure_mockup.html"><span class="ic">🛠</span> Configure</a>
+    <a class="nav" href="transform_mockup.html"><span class="ic">🔀</span> Transform</a>
+    <a class="nav active" href="logs_mockup.html"><span class="ic">📋</span> Logs</a>
+    
+    <div class="spacer"></div>
+    <div class="me"><div class="avatar">DA</div><div><div style="color:#fff;font-size:13px;font-weight:600">Demo Analyst</div><div style="font-size:11px;color:#7c85a3">Data Analyst</div></div></div>
+  </aside>
+
+  <div class="main">
+    <div class="top">
+      <div><div class="crumb">Marketing Ops&nbsp; / &nbsp;<b>Logs</b></div><h1>Run history &amp; logs</h1></div>
+      <button class="btn">⤓ Export logs</button>
+    </div>
+
+    <div class="wrap">
+      <div class="bar">
+        <input class="search" placeholder="Search runs…">
+        <span class="chipf on">All</span><span class="chipf">Scheduled</span><span class="chipf">Manual</span><span class="chipf">With exceptions</span>
+      </div>
+
+      <div class="grid">
+        <!-- run list -->
+        <div class="card">
+          <h3>Runs <span class="mut">last 7 days</span></h3>
+          <table>
+            <thead><tr><th>Started</th><th>Trigger</th><th>Duration</th><th>Sources</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr class="run on"><td>07 Sep · 07:00</td><td><span class="trg sch">Scheduled</span></td><td>41s</td><td>4/5</td><td><span class="dot-s part"></span><span class="res part">Partial</span></td></tr>
+              <tr class="run"><td>06 Sep · 07:00</td><td><span class="trg sch">Scheduled</span></td><td>38s</td><td>5/5</td><td><span class="dot-s ok"></span><span class="res ok">Success</span></td></tr>
+              <tr class="run"><td>05 Sep · 14:22</td><td><span class="trg man">Manual · DA</span></td><td>39s</td><td>5/5</td><td><span class="dot-s ok"></span><span class="res ok">Success</span></td></tr>
+              <tr class="run"><td>05 Sep · 07:00</td><td><span class="trg sch">Scheduled</span></td><td>37s</td><td>5/5</td><td><span class="dot-s ok"></span><span class="res ok">Success</span></td></tr>
+              <tr class="run"><td>04 Sep · 07:00</td><td><span class="trg sch">Scheduled</span></td><td>44s</td><td>5/5</td><td><span class="dot-s ok"></span><span class="res ok">Success</span></td></tr>
+              <tr class="run"><td>03 Sep · 07:00</td><td><span class="trg sch">Scheduled</span></td><td>40s</td><td>5/5</td><td><span class="dot-s ok"></span><span class="res ok">Success</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- run detail log -->
+        <div class="card">
+          <h3>Run detail · 07 Sep 07:00 <span class="mut">scheduled · partial (1 quarantined)</span></h3>
+          <div class="term">
+<div><span class="t">[07:00:00]</span> <span class="a">⏰ SCHEDULED TRIGGER</span> (daily routine) — starting morning run</div>
+<div><span class="t">[07:00:00]</span> === RPA run started (attended bot, no API) ===</div>
+<div><span class="t">[07:00:03]</span> STEP 1  open POPE console  http://pope.intranet</div>
+<div><span class="t">[07:00:04]</span> STEP 2  login OK (vault: svc-rpa-analyst) → /portal</div>
+<div><span class="t">[07:00:05]</span> STEP 3.1 export <span class="b">POPE — Email</span> → 60,438 rows <span class="g">OK</span></div>
+<div><span class="t">[07:00:07]</span> STEP 3.2 export <span class="b">POPE — Push</span> → 23,350 rows <span class="g">OK</span></div>
+<div><span class="t">[07:00:09]</span> STEP 3.3 export <span class="b">POPE — SMS</span> → 7,581 rows</div>
+<div><span class="t">[07:00:10]</span>          <span class="a">⚠ validation: header changed (sms_arrive_cnt) → QUARANTINED</span></div>
+<div><span class="t">[07:00:12]</span> STEP 3.4 export <span class="b">In-app Ads</span> → 80,589 rows <span class="g">OK</span></div>
+<div><span class="t">[07:00:14]</span> STEP 3.5 export <span class="b">Promo-code</span> → 6,295 rows <span class="g">OK</span></div>
+<div><span class="t">[07:00:18]</span> STEP 4  validate + map to common schema — 4 passed, 1 held</div>
+<div><span class="t">[07:00:20]</span> STEP 5  publish → MKT-Reports/2026-09-07 (4 files) <span class="g">done</span></div>
+<div><span class="t">[07:00:20]</span> STEP 6  notify Teams #mkt-reporting + alert analyst (SMS review)</div>
+<div><span class="t">[07:00:20]</span> === finished · analyst clicks: <span class="g">0</span> · exceptions: 1 ===</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot">DiDi ANZ · Marketing Ops · Logs (Schema B+ prototype) — mock intranet screen for design review</div>
+    </div>
+  </div>
+</div>
+<button id="themeBtn" onclick="tt()" title="Toggle theme" style="position:fixed;right:16px;bottom:16px;z-index:99;border:1px solid var(--line);background:var(--card);color:var(--ink);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,.18)">🌙</button>
+<script>function tt(){var r=document.documentElement,d=r.getAttribute("data-theme")==="dark";r.setAttribute("data-theme",d?"light":"dark");try{localStorage.setItem("didi-theme",d?"light":"dark")}catch(e){}sync()}function sync(){var t;try{t=localStorage.getItem("didi-theme")}catch(e){}if(t)document.documentElement.setAttribute("data-theme",t);var dark=(document.documentElement.getAttribute("data-theme")||((window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"))==="dark";var b=document.getElementById("themeBtn");if(b)b.textContent=dark?"☀️":"🌙"}sync();</script>
+</body>
+</html>

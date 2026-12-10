@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DiDi Intranet — Transform (schema & ETL)</title>
+<style>
+  :root{
+    --orange:#FF6D2E; --orange-d:#E9551A; --ink:#1d2230; --muted:#6b7280;
+    --line:#e7e9ee; --bg:#f4f5f8; --card:#ffffff; --green:#1f9d64; --amber:#d98a00; --red:#d0402c;
+    --sidebar:#131a2b;--surface:#ffffff;--th:#fafbfc;--line-soft:#f1f2f6;--tint:#fff2ea;--chip:#eef1f6;--code:#f4f5f8;--inputbd:#ccd0da;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  a{color:inherit;text-decoration:none}
+  .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+  .side{background:var(--sidebar);color:#c7cde0;padding:18px 14px;display:flex;flex-direction:column;gap:4px}
+  .brand{display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;font-size:18px;padding:6px 8px 16px}
+  .brand .dot{width:24px;height:24px;border-radius:7px;background:var(--orange);display:inline-block}
+  .side small{color:#7c85a3;padding:0 8px 10px;font-size:11px;letter-spacing:.4px;text-transform:uppercase}
+  .nav{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;font-size:14px;color:#aeb6d0}
+  .nav .ic{width:16px;text-align:center;opacity:.85}
+  .nav:hover{background:#1d2540;color:#fff}
+  .nav.active{background:var(--orange);color:#fff;font-weight:600}
+  .side .spacer{flex:1}
+  .side .me{display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid #232c47;margin-top:8px}
+  .avatar{width:30px;height:30px;border-radius:50%;background:#33406b;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+
+  .main{display:flex;flex-direction:column;min-width:0}
+  .top{background:var(--surface);border-bottom:1px solid var(--line);padding:14px 26px;display:flex;align-items:center;justify-content:space-between}
+  .crumb{font-size:12px;color:var(--muted)} .crumb b{color:var(--ink)}
+  .top h1{margin:2px 0 0;font-size:19px}
+  .btns{display:flex;gap:10px}
+  .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer}
+  .btn:hover{background:var(--th)}
+  .btn.pri{background:var(--orange);color:#fff;border-color:var(--orange)} .btn.pri:hover{background:var(--orange-d)}
+  .wrap{padding:22px 26px;display:flex;flex-direction:column;gap:18px}
+
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px 17px}
+  .tile .k{font-size:12px;color:var(--muted)} .tile .v{font-size:22px;font-weight:800;margin-top:6px} .tile .s{font-size:12px;color:var(--muted);margin-top:6px}
+  .pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}.pill.g{background:#e7f6ee;color:var(--green)}.pill.a{background:#fdf3e0;color:var(--amber)}
+
+  .grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+  .card h3{margin:0;padding:14px 18px;font-size:15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .card h3 .mut{font-weight:400;color:var(--muted);font-size:12px}
+  .card .body{padding:8px 18px 16px}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.3px;padding:11px 8px;border-bottom:1px solid var(--line);background:var(--th)}
+  td{padding:10px 8px;border-bottom:1px solid var(--line-soft)} tr:last-child td{border-bottom:0}
+  .code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--code);border:1px solid #eceef2;border-radius:6px;padding:2px 7px}
+  .arrow{color:var(--orange);font-weight:700;text-align:center}
+  .ok-tag{font-size:11px;font-weight:700;color:var(--green)}.warn-tag{font-size:11px;font-weight:700;color:var(--amber)}.mut-tag{font-size:11px;font-weight:700;color:var(--muted)}
+  .src-h{font-weight:700;font-size:12px;color:var(--ink);background:var(--th)}
+  .kv{display:flex;justify-content:space-between;font-size:13px;padding:9px 0;border-bottom:1px solid var(--line-soft)} .kv:last-child{border-bottom:0} .kv b{font-weight:600}
+  .fname{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  .link{color:var(--orange-d);font-weight:600;font-size:12.5px;cursor:pointer}
+  .foot{color:var(--muted);font-size:11.5px;text-align:center;padding:6px 0 26px}
+  @media(max-width:960px){.tiles{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.app{grid-template-columns:1fr}.side{display:none}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6e9f2;--muted:#9aa4bd;--line:#293252;--bg:#0e1424;--card:#161d30;--surface:#161d30;--th:#1c2438;--line-soft:#232c46;--tint:#2b2233;--chip:#232c46;--code:#1c2438;--inputbd:#3a4463;}}
+:root[data-theme="dark"]{--ink:#e6e9f2;--muted:#9aa4bd;--line:#293252;--bg:#0e1424;--card:#161d30;--surface:#161d30;--th:#1c2438;--line-soft:#232c46;--tint:#2b2233;--chip:#232c46;--code:#1c2438;--inputbd:#3a4463;}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="dot"></span> DiDi&nbsp;<span style="color:#7c85a3;font-weight:600">Intranet</span></div>
+    <small>DiDi Intranet · Marketing Ops</small>
+    <a class="nav" href="console_mockup.html"><span class="ic">🤖</span> RPA Console</a>
+    <a class="nav" href="configure_mockup.html"><span class="ic">🛠</span> Configure</a>
+    <a class="nav active" href="transform_mockup.html"><span class="ic">🔀</span> Transform</a>
+    <a class="nav" href="logs_mockup.html"><span class="ic">📋</span> Logs</a>
+    <div class="spacer"></div>
+    <div class="me"><div class="avatar">DA</div><div><div style="color:#fff;font-size:13px;font-weight:600">Demo Analyst</div><div style="font-size:11px;color:#7c85a3">Data Analyst</div></div></div>
+  </aside>
+
+  <div class="main">
+    <div class="top">
+      <div><div class="crumb">RPA Console&nbsp; / &nbsp;<b>Transform</b></div><h1>Transform — schema &amp; ETL</h1></div>
+      <div class="btns"><button class="btn">Test mapping</button><button class="btn pri">▶ Run transform</button></div>
+    </div>
+
+    <div class="wrap">
+      <!-- status tiles -->
+      <div class="tiles">
+        <div class="tile"><div class="k">Last transform</div><div class="v">07:18 <span class="pill g">OK</span></div><div class="s">today · after RPA run</div></div>
+        <div class="tile"><div class="k">Rows out (long-form)</div><div class="v">43,800</div><div class="s">reporting_long.csv</div></div>
+        <div class="tile"><div class="k">Sources mapped</div><div class="v">3 <span style="font-size:13px;color:var(--muted);font-weight:600">/ 5</span></div><div class="s">2 pending (Paid-media · H5)</div></div>
+        <div class="tile"><div class="k">Quarantined</div><div class="v">0</div><div class="s">no header mismatch</div></div>
+      </div>
+
+      <div class="grid">
+        <!-- mapping -->
+        <div class="card">
+          <h3>Common-schema mapping <span class="mut">source field → canonical</span></h3>
+          <div class="body">
+            <table>
+              <thead><tr><th>Source</th><th>Source field</th><th></th><th>Canonical</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td class="src-h" rowspan="3">POPE · Email</td><td><span class="code">mail_arriver_cnt</span></td><td class="arrow">→</td><td><span class="code">delivered</span></td><td><span class="ok-tag">✓ mapped</span></td></tr>
+                <tr><td><span class="code">mail_open_cnt</span></td><td class="arrow">→</td><td><span class="code">opens</span></td><td><span class="ok-tag">✓ mapped</span></td></tr>
+                <tr><td><span class="code">mail_click_cnt</span></td><td class="arrow">→</td><td><span class="code">clicks</span></td><td><span class="ok-tag">✓ mapped</span></td></tr>
+                <tr><td class="src-h" rowspan="2">POPE · Push/SMS</td><td><span class="code">ipush_opush_show_cnt</span></td><td class="arrow">→</td><td><span class="code">opens</span></td><td><span class="ok-tag">✓ mapped</span></td></tr>
+                <tr><td><span class="code">sms_link_click_cnt</span></td><td class="arrow">→</td><td><span class="code">clicks</span></td><td><span class="ok-tag">✓ mapped</span></td></tr>
+                <tr><td class="src-h" rowspan="3">In-app Ads</td><td><span class="code">show_pv</span></td><td class="arrow">→</td><td><span class="code">impressions</span></td><td><span class="ok-tag">✓ mapped</span></td></tr>
+                <tr><td><span class="code">click_pv</span></td><td class="arrow">→</td><td><span class="code">clicks</span></td><td><span class="ok-tag">✓ mapped</span></td></tr>
+                <tr><td><span class="code">resource_name</span></td><td class="arrow">→</td><td><span class="code">channel</span> (placement)</td><td><span class="ok-tag">✓ mapped</span></td></tr>
+                <tr><td class="src-h" rowspan="2">Promo-code</td><td><span class="code">redemption_count</span></td><td class="arrow">→</td><td><span class="code">redemptions</span></td><td><span class="ok-tag">✓ mapped</span></td></tr>
+                <tr><td><span class="code">usage_count</span></td><td class="arrow">→</td><td><span class="code">usage</span></td><td><span class="ok-tag">✓ mapped</span></td></tr>
+                <tr style="opacity:.65"><td class="src-h">Paid-media</td><td colspan="3" style="color:var(--muted)">TV · OOH · Paid Social — schema ready</td><td><span class="mut-tag">⏳ data pending</span></td></tr>
+                <tr style="opacity:.65"><td class="src-h">H5 Pages</td><td colspan="3" style="color:var(--muted)">QuickBolt landing pages — schema ready</td><td><span class="mut-tag">⏳ data pending</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- right column -->
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div class="card">
+            <h3>Last run <span class="mut">transform.py</span></h3>
+            <div class="body">
+              <div class="kv"><span>Trigger</span><b>after RPA · 07:18</b></div>
+              <div class="kv"><span>comms_events</span><b>91,369</b></div>
+              <div class="kv"><span>placement_events</span><b>80,589</b></div>
+              <div class="kv"><span>redemption_events</span><b>6,295</b></div>
+              <div class="kv"><span>reporting_long</span><b>43,800 rows</b></div>
+              <div class="kv"><span>Quarantine</span><b style="color:var(--green)">none</b></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Output (serving store)</h3>
+            <div class="body">
+              <div class="kv"><span class="fname">reporting_long.csv</span><span class="link">Open</span></div>
+              <div class="kv"><span class="fname">comms_events.csv</span><span class="link">Open</span></div>
+              <div class="kv"><span class="fname">placement_events.csv</span><span class="link">Open</span></div>
+              <div class="kv"><span class="fname">redemption_events.csv</span><span class="link">Open</span></div>
+              <p style="font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.5">Written to OneView serving folder → the dashboard reads <b>reporting_long.csv</b>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot">DiDi ANZ · Marketing Ops · Transform (Schema B+ prototype) — mock intranet screen for design review</div>
+    </div>
+  </div>
+</div>
+
+<button id="themeBtn" onclick="tt()" title="Toggle theme" style="position:fixed;right:16px;bottom:16px;z-index:99;border:1px solid var(--line);background:var(--card);color:var(--ink);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,.18)">🌙</button>
+<script>function tt(){var r=document.documentElement,d=r.getAttribute("data-theme")==="dark";r.setAttribute("data-theme",d?"light":"dark");try{localStorage.setItem("didi-theme",d?"light":"dark")}catch(e){}sync()}
+function sync(){var t;try{t=localStorage.getItem("didi-theme")}catch(e){}if(t)document.documentElement.setAttribute("data-theme",t);var dark=(document.documentElement.getAttribute("data-theme")||((window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"))==="dark";var b=document.getElementById("themeBtn");if(b)b.textContent=dark?"☀️":"🌙"}sync();</script>
+</body>
+</html>

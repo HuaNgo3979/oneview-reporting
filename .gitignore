@@ -1,0 +1,31 @@
+# DiDi's extract is confidential and never committed
+data/raw/
+# generated
+data/sample/
+out/
+dist/
+intake/
+logs/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vercel/
+.DS_Store
+*.log
+
+# Never commit spreadsheets, archives, databases or CSVs (DiDi's extract stays local).
+# The only CSVs in the repository are the invented test fixtures.
+RMIT_data/
+*.xlsx
+*.xls
+*.xlsm
+*.zip
+*.db
+*.sqlite
+*.parquet
+*.csv
+!tests/fixtures/**/*.csv
+.env
+.env.*

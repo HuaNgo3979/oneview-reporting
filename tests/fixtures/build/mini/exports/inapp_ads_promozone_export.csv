@@ -1,0 +1,6 @@
+pt,city_name,resource_id,plan_id,plan_name,campaign_id,campaign_name,plan_start_time,plan_end_time,campaign_ver,show_pv,show_uv,click_pv,click_uv,resource_name,template_id
+2026-03-02 00:00:00,Alpha Bay,res_zone_a,700001,Fixture Plan One,800001,Fixture Campaign One,2026-03-01 00:00:00,2026-03-31 23:59:59,1,1000,800,10,9,Zone A,tpl
+2026-03-02 00:00:00,Wellington,res_zone_b,700001,Fixture Plan One,800001,Fixture Campaign One,2026-03-01 00:00:00,2026-03-31 23:59:59,1,500,400,5,5,Zone B,tpl
+2026-03-04 00:00:00,Christchurch City,res_none,700002,Fixture Plan Two,800002,Fixture Campaign Two,2026-03-01 00:00:00,2026-03-31 23:59:59,v2,300,200,3,3,null,tpl
+2026-03-04 00:00:00,Beta Ridge,res_zone_b,700002,Fixture Plan Two,800002,Fixture Campaign Two,2026-03-01 00:00:00,2026-03-31 23:59:59,v2,2000,1500,20,18,Zone B,tpl
+2026-03-05 00:00:00,Alpha Bay,res_zone_a,700003,Fixture Plan One,800001,Fixture Campaign One,2026-03-01 00:00:00,2026-03-31 23:59:59,2,100,90,1,1,Zone A,tpl

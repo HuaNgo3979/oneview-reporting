@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DiDi Intranet — Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700;800&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FC4C01; --orange-d:#E14401; --didi:#FC4C01; --ink:#1d2230; --muted:#6b7280;
+    --line:#e7e9ee; --bg:#f4f5f8; --card:#ffffff; --surface:#ffffff; --inputbd:#ccd0da;
+    --green:#1f9d64; --sidebar:#131a2b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Roboto','Segoe UI',system-ui,-apple-system,Arial,sans-serif;color:var(--ink);
+       min-height:100vh;display:grid;grid-template-columns:1.08fr 1fr}
+  .brandpane{position:relative;overflow:hidden;background:linear-gradient(150deg,#17233f 0%,#223763 55%,#2c2140 100%);color:#fff;
+       padding:52px 58px;display:flex;flex-direction:column;justify-content:flex-start;gap:34px}
+  .logo{display:flex;align-items:center;gap:12px;font-family:'Lexend','Roboto',sans-serif;font-weight:800;font-size:25px;position:relative;z-index:2}
+  .logo .dot{width:32px;height:32px;border-radius:9px;background:var(--orange);display:inline-block}
+  .brandpane h1{font-family:'Lexend','Roboto',sans-serif;font-weight:800;font-size:40px;line-height:1.15;margin:0 0 16px;max-width:14ch;color:var(--didi);position:relative;z-index:2}
+  .brandpane p{color:#c9d2e2;font-size:17px;line-height:1.65;max-width:44ch;position:relative;z-index:2}
+  .feat{display:flex;gap:11px;align-items:center;color:#e4e9f3;font-size:15.5px;margin:11px 0;position:relative;z-index:2}
+  .feat .ic{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:15px}
+  .brandpane .cr{color:#8b93ad;font-size:12.5px;position:absolute;left:58px;bottom:34px;z-index:3}
+  .scene{position:absolute;right:6px;bottom:24px;width:366px;z-index:1;pointer-events:none}
+  /* right form panel */
+  .formpane{background:var(--bg);display:grid;place-items:center;padding:34px}
+  .box{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:42px 40px;width:100%;max-width:450px;box-shadow:0 12px 46px rgba(20,30,60,.09)}
+  .box h2{font-family:'Lexend','Roboto',sans-serif;font-weight:700;margin:0 0 5px;font-size:26px}
+  .box .sub{color:var(--muted);font-size:15px;margin-bottom:26px}
+  label{display:block;font-size:13px;color:var(--muted);margin:16px 0 7px}
+  input{width:100%;padding:13px 15px;border:1px solid var(--inputbd);border-radius:10px;font-size:15px;font-family:inherit;background:var(--surface);color:var(--ink)}
+  .row{display:flex;align-items:center;justify-content:space-between;margin:18px 0 4px;font-size:13.5px;color:var(--muted)}
+  .forgot{color:var(--didi);font-weight:700}
+  .btn{display:block;text-align:center;margin-top:22px;background:var(--orange);color:#fff;border:0;padding:14px;border-radius:11px;font-size:16.5px;font-weight:700;font-family:'Lexend','Roboto',sans-serif;cursor:pointer;width:100%}
+  .btn:hover{background:var(--didi);filter:brightness(.94)}
+  .sso{display:block;text-align:center;margin-top:11px;border:1px solid var(--inputbd);color:var(--ink);padding:13px;border-radius:11px;font-size:15px;font-weight:600;cursor:pointer}
+  .hint{margin-top:20px;font-size:13px;color:var(--muted);background:var(--bg);border:1px dashed var(--inputbd);border-radius:10px;padding:11px 13px;line-height:1.5}
+  @media(max-width:860px){body{grid-template-columns:1fr}.brandpane{display:none}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6e9f2;--muted:#9aa4bd;--line:#293252;--bg:#0e1424;--card:#161d30;--surface:#161d30;--inputbd:#3a4463;}}
+:root[data-theme="dark"]{--ink:#e6e9f2;--muted:#9aa4bd;--line:#293252;--bg:#0e1424;--card:#161d30;--surface:#161d30;--inputbd:#3a4463;}
+</style>
+</head>
+<body>
+  <section class="brandpane">
+    <div class="logo">
+      <!-- orange dot placeholder: replace this span with an <img> of the brand logo if a logo file is available -->
+      <span class="dot"></span>
+      <span style="color:#fff">DiDi</span> <span style="color:#9aa4c4;font-weight:600">Intranet</span>
+    </div>
+    <div>
+      <h1>Campaign Data Automation</h1>
+      <p>Sign in to manage the RPA “Data Collector Bot”. This bot automated multi-source collection, validation and delivery for Marketing Ops.</p>
+      <div class="feat"><span class="ic">🤖</span> Attended RPA supports to export marketing data</div>
+      <div class="feat"><span class="ic">✓</span> Validated at entry, single source of truth</div>
+      <div class="feat"><span class="ic">📤</span> Auto-delivered to Marketing Team every morning</div>
+    </div>
+    <div class="cr">© DiDi ANZ · RPA Data Automation · Marketing Ops · Schema B+ prototype (Mockup)</div>
+
+    <!-- Robot mascot DiDi with Camry DiDi -->
+    <svg class="scene" viewBox="0 0 380 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="sil" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff7c3e"/><stop offset="1" stop-color="#e5440a"/>
+        </linearGradient>
+        <linearGradient id="rob" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="134">
+          <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffc39c"/>
+        </linearGradient>
+        <radialGradient id="orb" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stop-color="#fff4b0"/><stop offset="45%" stop-color="#ff9e1b"/><stop offset="100%" stop-color="#3f7fd6"/>
+        </radialGradient>
+      </defs>
+
+      <!-- speed lines -->
+      <g stroke-linecap="round">
+        <line x1="6" y1="188" x2="44" y2="188" stroke="#FC4C01" stroke-width="7"/>
+        <line x1="0" y1="214" x2="36" y2="214" stroke="#ffffff" stroke-width="6" opacity=".55"/>
+        <line x1="10" y1="240" x2="42" y2="240" stroke="#FC4C01" stroke-width="7"/>
+      </g>
+      <!-- ground shadow -->
+      <ellipse cx="196" cy="276" rx="168" ry="14" fill="#000" opacity=".20"/>
+
+      <!-- ===== CAR (DiDi silver Camry, front to the right) ===== -->
+      <!-- cabin / roof -->
+      <path d="M116 150 Q126 112 154 110 L236 110 Q266 112 286 150 Z" fill="url(#sil)"/>
+      <!-- windows -->
+      <path d="M140 148 L158 122 L228 122 L262 148 Z" fill="#25324a"/>
+      <rect x="190" y="122" width="7" height="26" fill="url(#sil)"/>
+      <!-- body -->
+      <path d="M44 214 Q44 184 78 182 L300 182 Q340 184 342 212 Q343 232 322 232 L60 232 Q44 232 44 214 Z" fill="url(#sil)"/>
+      <!-- lower body shade line -->
+      <rect x="66" y="222" width="252" height="7" rx="4" fill="#b8380a" opacity=".5"/>
+      <!-- (the logo on the car was removed on request) -->
+      <!-- headlight (front, right); plate removed -->
+      <path d="M326 188 L342 192 Q348 194 346 200 L330 200 Z" fill="#fff2cf"/>
+      <!-- wheels -->
+      <g>
+        <circle cx="104" cy="232" r="31" fill="#23262e"/><circle cx="104" cy="232" r="19" fill="#cdd4df"/>
+        <circle cx="104" cy="232" r="6" fill="#7f8794"/>
+        <circle cx="286" cy="232" r="31" fill="#23262e"/><circle cx="286" cy="232" r="19" fill="#cdd4df"/>
+        <circle cx="286" cy="232" r="6" fill="#7f8794"/>
+      </g>
+
+      <!-- ===== ROBOT MASCOT sitting on the roof ===== -->
+      <!-- waving left arm -->
+      <path d="M176 96 Q150 84 146 56" stroke="url(#rob)" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <circle cx="145" cy="52" r="11" fill="url(#rob)"/>
+      <!-- right arm resting -->
+      <path d="M224 100 Q244 104 250 118" stroke="url(#rob)" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <circle cx="252" cy="120" r="10" fill="url(#rob)"/>
+      <!-- body -->
+      <rect x="164" y="82" width="66" height="48" rx="22" fill="url(#rob)"/>
+      <!-- belly glowing orb -->
+      <circle cx="197" cy="112" r="13" fill="url(#orb)"/>
+      <circle cx="197" cy="112" r="13" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>
+      <!-- ears -->
+      <circle cx="150" cy="60" r="9" fill="url(#rob)"/><circle cx="244" cy="60" r="9" fill="url(#rob)"/>
+      <!-- head -->
+      <rect x="150" y="18" width="94" height="78" rx="34" fill="url(#rob)"/>
+      <!-- face screen -->
+      <rect x="162" y="40" width="70" height="44" rx="19" fill="#14243f"/>
+      <!-- eyes (cyan) -->
+      <ellipse cx="181" cy="60" rx="8.5" ry="12" fill="#37ddd2"/>
+      <ellipse cx="213" cy="60" rx="8.5" ry="12" fill="#37ddd2"/>
+      <circle cx="184" cy="55" r="2.6" fill="#eafffb"/><circle cx="216" cy="55" r="2.6" fill="#eafffb"/>
+      <!-- smile -->
+      <path d="M181 74 Q197 84 213 74" stroke="#37ddd2" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <!-- cheeks -->
+      <circle cx="167" cy="70" r="6" fill="#ff8fb0" opacity=".75"/>
+      <circle cx="227" cy="70" r="6" fill="#ff8fb0" opacity=".75"/>
+    </svg>
+  </section>
+
+  <section class="formpane">
+    <div class="box">
+      <h2>Sign in</h2>
+      <div class="sub">Use your DiDi intranet account</div>
+      <label>Username</label>
+      <input placeholder="analyst" value="analyst">
+      <label>Password</label>
+      <input type="password" placeholder="••••••••" value="didi2026">
+      <div class="row"><span><input type="checkbox" style="width:auto;margin-right:6px">Remember me</span><a href="#" class="forgot">Forgot password?</a></div>
+      <a class="btn" href="console_mockup.html">Log in →</a>
+      <div class="sso">🔒 Continue with SSO (Microsoft Entra)</div>
+      <div class="hint">Demo DiDi RPA (Mockup): <b>analyst</b> / <b>didi2026</b> · signs in via DiDi SSO → opens the RPA Console.</div>
+    </div>
+  </section>
+
+<button id="themeBtn" onclick="tt()" title="Toggle theme" style="position:fixed;right:16px;bottom:16px;z-index:99;border:1px solid var(--line);background:var(--card);color:var(--ink);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,.18)">🌙</button>
+<script>function tt(){var r=document.documentElement,d=r.getAttribute("data-theme")==="dark";r.setAttribute("data-theme",d?"light":"dark");try{localStorage.setItem("didi-theme",d?"light":"dark")}catch(e){}sync()}
+function sync(){var t;try{t=localStorage.getItem("didi-theme")}catch(e){}if(t)document.documentElement.setAttribute("data-theme",t);var dark=(document.documentElement.getAttribute("data-theme")||((window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"))==="dark";var b=document.getElementById("themeBtn");if(b)b.textContent=dark?"☀️":"🌙"}sync();</script>
+</body>
+</html>

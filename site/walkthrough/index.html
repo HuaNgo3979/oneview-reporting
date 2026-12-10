@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneView Walkthrough</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23eb6834%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22Arial%22 font-weight=%22800%22 font-size=%2214%22 fill=%22white%22 text-anchor=%22middle%22%3E1V%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Annotated walkthrough of the OneView dashboard prototype: read each annotated screen, then try it in the live dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&display=swap">
+<style>
+  :root{
+    --page:#f4f2ee; --surface:#fbfaf7; --sunk:#ebe8e2; --ink:#161513; --ink-2:#514e48; --muted:#8a867d;
+    --border:rgba(22,21,19,0.12); --accent:#eb6834; --accent-ink:#ffffff; --accent-soft:rgba(235,104,52,0.12);
+    --navy:#1F3864;
+  }
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+    --page:#0e0d0c; --surface:#1a1917; --sunk:#141312; --ink:#f6f4ef; --ink-2:#c8c3b8; --muted:#928e84;
+    --border:rgba(246,244,239,0.13); --accent:#f0754a; --accent-soft:rgba(240,117,74,0.16); --navy:#8fb0ec;
+  } }
+  :root[data-theme="dark"]{
+    --page:#0e0d0c; --surface:#1a1917; --sunk:#141312; --ink:#f6f4ef; --ink-2:#c8c3b8; --muted:#928e84;
+    --border:rgba(246,244,239,0.13); --accent:#f0754a; --accent-soft:rgba(240,117,74,0.16); --navy:#8fb0ec;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{margin:0; background:var(--page); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; font-size:14px; line-height:1.45; overflow:hidden; display:flex; flex-direction:column; height:100vh; height:100dvh;}
+  button,select{font:inherit; color:inherit;}
+  a{color:inherit;}
+
+  /* ---------- top bar ---------- */
+  .bar{flex:none; min-height:56px; display:flex; align-items:center; gap:12px; padding:0 16px; background:var(--surface); border-bottom:1px solid var(--border); position:relative; z-index:5;}
+  .brand{display:flex; align-items:center; gap:9px; text-decoration:none; flex:none;}
+  .brand .sq{width:26px; height:26px; border-radius:7px; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font:800 12px "Archivo",sans-serif;}
+  .brand .nm{font:800 13px "Archivo",sans-serif; letter-spacing:.04em; text-transform:uppercase; color:var(--accent); white-space:nowrap;}
+  .nav{display:flex; align-items:center; gap:6px; flex:1; min-width:0; justify-content:center;}
+  .pick{min-width:0; max-width:430px; flex:1; height:34px; border:1px solid var(--border); border-radius:8px; background:var(--page); padding:0 10px; cursor:pointer;}
+  .ib{height:34px; min-width:34px; border:1px solid var(--border); border-radius:8px; background:var(--page); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0 10px; gap:6px; white-space:nowrap; text-decoration:none;}
+  .ib:hover{border-color:var(--accent);}
+  .ib:disabled{opacity:.4; cursor:default; border-color:var(--border);}
+  .count{font-variant-numeric:tabular-nums; color:var(--muted); font-size:12.5px; min-width:52px; text-align:center;}
+  .seg{display:inline-flex; border:1px solid var(--border); border-radius:9px; padding:2px; background:var(--page); flex:none;}
+  .seg button{border:0; background:transparent; height:28px; padding:0 12px; border-radius:7px; cursor:pointer; color:var(--ink-2); white-space:nowrap;}
+  .seg button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink); font-weight:600;}
+  .seg button:disabled{opacity:.4; cursor:default;}
+  .tools{display:flex; gap:6px; flex:none;}
+
+  /* ---------- views ---------- */
+  .stage{position:relative; flex:1; min-height:0;}
+  .view{position:absolute; inset:0; display:none;}
+  .view.on{display:flex;}
+
+  #vSlide{flex-direction:column; align-items:center; justify-content:center; padding:18px 18px 14px; gap:12px;}
+  .slideBox{flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center;}
+  .slideBox img{max-width:100%; max-height:100%; width:auto; height:auto; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,.08),0 8px 28px rgba(0,0,0,.10); background:#fff;}
+  .cta{display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:center;}
+  .go{border:0; background:var(--accent); color:var(--accent-ink); height:40px; padding:0 18px; border-radius:10px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:8px;}
+  .go:hover{filter:brightness(1.06);}
+  .hint{color:var(--muted); font-size:12px;}
+  kbd{font:600 11px ui-monospace,Menlo,monospace; border:1px solid var(--border); border-bottom-width:2px; border-radius:4px; padding:0 4px; background:var(--surface);}
+
+  #vLive{flex-direction:row;}
+  .notes{width:340px; flex:none; background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; min-height:0;}
+  .nhead{padding:14px 16px 10px; border-bottom:1px solid var(--border);}
+  .chip{display:inline-block; background:var(--accent); color:#fff; font:800 11px "Archivo",sans-serif; padding:2px 7px; border-radius:5px; letter-spacing:.03em; vertical-align:2px;}
+  .ntitle{font:700 15.5px "Archivo",sans-serif; margin:6px 0 4px; line-height:1.25;}
+  .npurpose{color:var(--ink-2); font-size:12.5px; margin:0 0 6px;}
+  .ntags{color:var(--muted); font-size:11.5px;}
+  .ntags b{color:var(--ink-2);}
+  .nctl{display:flex; gap:6px; padding:10px 16px; border-bottom:1px solid var(--border); flex-wrap:wrap;}
+  .nctl .ib{height:30px; font-size:12.5px;}
+  .nctl .ib[aria-pressed="true"]{border-color:var(--accent); color:var(--accent);}
+  .list{flex:1; overflow:auto; padding:6px 8px 12px; margin:0; list-style:none;}
+  .list li{display:flex; gap:10px; padding:8px; border-radius:8px; cursor:pointer;}
+  .list li:hover,.list li.hot{background:var(--accent-soft);}
+  .num{flex:none; width:22px; height:22px; border-radius:4px; background:var(--accent); color:#fff; font:700 12px Arial,sans-serif; display:flex; align-items:center; justify-content:center; margin-top:1px;}
+  .list li.off .num{background:var(--muted);}
+  .ltxt{min-width:0; font-size:12.5px; color:var(--ink-2);}
+  .ltxt b{color:var(--ink); font-weight:650;}
+  .badge{display:inline-block; font:700 9.5px Arial,sans-serif; padding:1px 4px; border-radius:3px; margin-left:4px; vertical-align:1px; background:var(--accent); color:#fff;}
+  .badge.UPD{background:var(--navy); color:#fff;}
+  .badge.MOD{background:transparent; color:var(--ink-2); border:1px solid var(--border);}
+  .offnote{display:block; color:var(--muted); font-size:11px; margin-top:2px;}
+  .offnote[hidden]{display:none;}
+  .nfoot{padding:10px 16px; border-top:1px solid var(--border); color:var(--muted); font-size:11.5px;}
+  .msg{margin:8px 16px 0; padding:8px 10px; border-radius:8px; background:var(--accent-soft); color:var(--ink-2); font-size:12px; display:none;}
+  .msg.on{display:block;}
+
+  .frameWrap{flex:1; min-width:0; position:relative; background:var(--sunk);}
+  .frameWrap iframe{position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff;}
+  .busy{position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(244,242,238,.82); z-index:2;}
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .busy{background:rgba(14,13,12,.82);} }
+  .busy.on{display:flex;}
+  .busy .card{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 20px; display:flex; gap:12px; align-items:center; box-shadow:0 8px 28px rgba(0,0,0,.12); max-width:420px;}
+  .spin{width:20px; height:20px; border-radius:50%; border:3px solid var(--accent-soft); border-top-color:var(--accent); animation:sp 0.9s linear infinite; flex:none;}
+  @keyframes sp{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion:reduce){ .spin{animation-duration:3s;} }
+
+  .lbl-s{display:inline;}
+  @media (max-width:1100px){ .lbl-s{display:none;} .brand .nm{display:none;} }
+  @media (max-width:900px){
+    .bar{flex-wrap:wrap; padding:8px 16px; row-gap:8px;}
+    .hint{display:none;}
+    .nav{order:3; flex-basis:100%;}
+    #vLive{flex-direction:column;}
+    .notes{width:auto; max-height:40%; border-right:0; border-bottom:1px solid var(--border);}
+    .frameWrap{min-height:60%;}
+    #vSlide{padding:12px 16px;}
+  }
+  @media (max-width:600px){ .tools{display:none;} .seg{margin-left:auto;} .npurpose,.nfoot{display:none;} }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/" title="OneView home"><span class="sq">1V</span><span class="nm">OneView walkthrough</span></a>
+  <div class="nav">
+    <button class="ib" id="prev" title="Previous screen (←)" aria-label="Previous screen">‹</button>
+    <select class="pick" id="pick" aria-label="Go to screen"></select>
+    <span class="count" id="count"></span>
+    <button class="ib" id="next" title="Next screen (→)" aria-label="Next screen">›</button>
+  </div>
+  <div class="seg" role="group" aria-label="View">
+    <button id="mSlide" aria-pressed="true" title="Annotated screen">Annotation</button>
+    <button id="mLive" aria-pressed="false" title="Live dashboard (L)">Try it live</button>
+  </div>
+  <div class="tools">
+    <a class="ib" href="/walkthrough/OneView-Annotated-Walkthrough.pdf" download title="Download the annotated deck as PDF">PDF<span class="lbl-s">&nbsp;↓</span></a>
+    <a class="ib" href="/OneView_Dashboard_Prototype.html" target="_blank" rel="noopener" title="Open the dashboard in a new tab">Dashboard<span class="lbl-s">&nbsp;↗</span></a>
+  </div>
+</header>
+
+<main class="stage">
+  <section class="view on" id="vSlide" aria-label="Annotated screen">
+    <div class="slideBox"><img id="slideImg" alt=""></div>
+    <div class="cta">
+      <button class="go" id="goLive">Try this screen live <span aria-hidden="true">▸</span></button>
+      <span class="hint"><kbd>←</kbd> <kbd>→</kbd> move | <kbd>L</kbd> switch view</span>
+    </div>
+  </section>
+
+  <section class="view" id="vLive" aria-label="Live dashboard">
+    <aside class="notes">
+      <div class="nhead">
+        <span class="chip" id="nId"></span>
+        <div class="ntitle" id="nTitle"></div>
+        <p class="npurpose" id="nPurpose"></p>
+        <div class="ntags" id="nTags"></div>
+      </div>
+      <div class="nctl">
+        <button class="ib" id="tMarks" aria-pressed="true" title="Show the numbered markers on the dashboard (M)">Markers</button>
+        <button class="ib" id="tReset" title="Put this screen back the way the annotation shows it">Set up again</button>
+        <button class="ib" id="tBack" title="Back to the annotated screen (L)">Annotation</button>
+      </div>
+      <div class="msg" id="msg"></div>
+      <ol class="list" id="list"></ol>
+      <div class="nfoot">Click a note to jump to it. Setting up a screen resets the demo dashboard to its default state, so pins and tag edits you made here are cleared.</div>
+    </aside>
+    <div class="frameWrap" id="frameWrap">
+      <div class="busy" id="busy"><div class="card"><span class="spin" aria-hidden="true"></span><span id="busyTxt">Opening the live dashboard…</span></div></div>
+    </div>
+  </section>
+</main>
+
+<script src="/walkthrough/data.js"></script>
+<script>
+/* ---------------------------------------------------------------- state */
+const SL = window.WT_SLIDES, STEPS = window.WT_STEPS;
+const DASH = '/OneView_Dashboard_Prototype.html';
+const SPEED = 0.6;                       // fraction of the waits used when the deck was captured
+let cur = 0, mode = 'slide', marksOn = true, frame = null, W = null, RUN = 0, liveFor = null;
+const $ = id => document.getElementById(id);
+
+/* ---------------------------------------------------------------- page shim for the capture steps */
+// The steps in data.js were written for Puppeteer (p.evaluate(fn, ...args)); here they run inside
+// the same-origin dashboard iframe instead.
+const sleep = ms => new Promise((res, rej) => { const t = RUN; setTimeout(() => t === RUN ? res() : rej(new Error('cancelled')), ms * SPEED); });
+const P = {
+  evaluate: async (fn, ...args) => { const f = W.Function('return (' + fn.toString() + ')')(); return await f(...args); },
+  mouse: { move: async () => {} },
+};
+const jc = async (page, sel, wait = 700) => {
+  const ok = await page.evaluate(sel => { const e = document.querySelector(sel); if (!e) return false; e.click(); return true; }, sel);
+  if (!ok) throw new Error('click target missing: ' + sel);
+  await sleep(wait);
+};
+const ev = async (page, fn, arg, wait = 900) => { await page.evaluate(fn, arg); await sleep(wait); };
+const closeMenus = async page => { await page.evaluate(() => document.body.click()); await sleep(250); };
+const under = async (page, sel, gap = 14, up) => {
+  await page.evaluate((sel, gap, up) => {
+    let e = document.querySelector(sel); if (up) e = e.closest(up);
+    const head = document.querySelector('.app:not([hidden]) .stickyhead');
+    const hh = head ? head.getBoundingClientRect().height : 0;
+    window.scrollTo(0, Math.max(0, e.getBoundingClientRect().top + window.scrollY - hh - gap));
+  }, sel, gap, up || null);
+  await sleep(800);
+};
+const top0 = async page => { await page.evaluate(() => window.scrollTo(0, 0)); await sleep(400); };
+const bodyScroll = async (page, sel, extra = 0) => {
+  await page.evaluate((sel, extra) => {
+    const b = document.querySelector('#detailOverlay .body');
+    const e = sel ? document.querySelector(sel) : null;
+    b.scrollTop = e ? (e.getBoundingClientRect().top - b.getBoundingClientRect().top + b.scrollTop - extra) : extra;
+  }, sel, extra);
+  await sleep(700);
+};
+const pinBoard = async (page, names) => { for (const n of names) await ev(page, n => togglePinFromBoard(n), n, 600); };
+const airport = async page => { await jc(page, '.tpreset[data-preset="airport"]', 4300); };
+const ctl = async page => { await ev(page, () => goToPage('control'), null, 1200); };
+const tag = async (page, sel, name, up) => {
+  const ok = await page.evaluate((sel, name, up) => { let e = document.querySelector(sel); if (!e) return false; if (up) e = e.closest(up); e.setAttribute('data-shot', name); return true; }, sel, name, up || null);
+  if (!ok) throw new Error('tag target missing: ' + sel);
+};
+const setInput = async (page, id, v) => {
+  await page.evaluate((id, v) => { const e = document.getElementById(id); e.focus(); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); e.blur(); }, id, v);
+  await sleep(400);
+};
+const sh = n => '[data-shot="' + n + '"]';
+const FOOTY = ['[AFL Final] Double Entry Weekend', 'YESIFOOTY', 'Score footy'];
+const VEL = '[Velocity] Launch — All AU PAX';
+const AFL = '[AFL Final] Double Entry Weekend';
+const SYD = 'syd机场discount push';
+// adjustments for screens whose scroll container differs at laptop heights (the deck was captured at 1,700 px)
+const AFTER = {
+  DB08b: async p => { await p.evaluate(() => { const d = document.getElementById('drawer'); if (d) d.scrollTop = d.scrollHeight; }); await sleep(400); },
+};
+const cmpOpen = async p => { await ev(p, n => bmOpenCompare(n, null, 'activity'), FOOTY, 2200); };
+
+// Element finders used by the deck's callouts (same rules as the capture script), installed in the iframe.
+const HELP = () => {
+  window.__vis = e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return (r.width > 0 || r.height > 0) && cs.visibility !== 'hidden' && cs.display !== 'none' && cs.opacity !== '0'; };
+  window.__els = s => {
+    if (typeof s === 'string') s = { s };
+    let root = document;
+    if (s.in) { root = __els(s.in)[0]; if (!root) return []; }
+    let els = Array.from(root.querySelectorAll(s.s)).filter(__vis);
+    if (s.t) els = els.filter(e => e.textContent.includes(s.t));
+    if (s.x) els = els.filter(e => e.textContent.trim() === s.x);
+    return els;
+  };
+  const uni = rs => { rs = rs.filter(Boolean); if (!rs.length) return null; const x = Math.min(...rs.map(r => r.x)), y = Math.min(...rs.map(r => r.y)), X = Math.max(...rs.map(r => r.x + r.w)), Y = Math.max(...rs.map(r => r.y + r.h)); return { x, y, w: X - x, h: Y - y }; };
+  const rr = e => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
+  window.__R = s => {
+    if (!s || Array.isArray(s)) return null;
+    if (typeof s === 'string') s = { s };
+    let r;
+    if (s.u) r = uni(s.u.map(__R));
+    else {
+      const els = __els(s);
+      if (s.all) r = uni(els.map(rr));
+      else { const e = s.last ? els[els.length - 1] : els[s.i || 0]; if (!e) return null; r = rr(e); }
+    }
+    if (!r) return null;
+    if (s.maxH && r.h > s.maxH) r.h = s.maxH;
+    if (s.maxW && r.w > s.maxW) r.w = s.maxW;
+    return r;
+  };
+  window.__first = s => {
+    if (!s || Array.isArray(s)) return null;
+    if (typeof s === 'string') s = { s };
+    if (s.u) { for (const q of s.u) { const e = __first(q); if (e) return e; } return null; }
+    const els = __els(s); return (s.last ? els[els.length - 1] : els[s.i || 0]) || null;
+  };
+  window.__Rc = s => {
+    const r = __R(s); if (!r) return null;
+    let x0 = r.x, y0 = r.y, x1 = r.x + r.w, y1 = r.y + r.h;
+    const e = __first(s);
+    for (let a = e && e.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      if (!/(auto|scroll|hidden|clip)/.test(cs.overflowX + ' ' + cs.overflowY)) continue;
+      const b = a.getBoundingClientRect();
+      x0 = Math.max(x0, b.left); y0 = Math.max(y0, b.top); x1 = Math.min(x1, b.right); y1 = Math.min(y1, b.bottom);
+    }
+    if (x1 - x0 < 2 || y1 - y0 < 2) return null;
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  };
+};
+
+/* ---------------------------------------------------------------- navigation */
+function slideFromHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const [key, m] = h.split('/');
+  let i = SL.findIndex(s => s.id && s.id.toLowerCase() === (key || '').toLowerCase());
+  if (i < 0 && /^\d+$/.test(key || '')) i = Math.min(SL.length, Math.max(1, +key)) - 1;
+  return { i: i < 0 ? 0 : i, live: m === 'live' };
+}
+function setHash() {
+  const s = SL[cur];
+  history.replaceState(null, '', '#' + (s.id || s.n) + (mode === 'live' ? '/live' : ''));
+}
+function buildPicker() {
+  const groups = [['Introduction', s => !s.id && s.n < 10], ['Dashboard', s => s.id && s.id.startsWith('DB')], ['Control Panel', s => s.id && s.id.startsWith('CP')], ['Reference', s => !s.id && s.n > 10]];
+  const pick = $('pick');
+  for (const [name, f] of groups) {
+    const g = document.createElement('optgroup'); g.label = name;
+    SL.forEach((s, i) => { if (!f(s)) return; const o = document.createElement('option'); o.value = i; o.textContent = s.n + '. ' + (s.id ? s.id + '  ' : '') + s.title; g.appendChild(o); });
+    pick.appendChild(g);
+  }
+  pick.addEventListener('change', () => go(+pick.value));
+}
+function preload(i) { if (i >= 0 && i < SL.length) { const im = new Image(); im.src = imgSrc(i); } }
+const imgSrc = i => '/walkthrough/slides/' + String(SL[i].n).padStart(2, '0') + '.webp';
+
+function go(i, opts = {}) {
+  cur = Math.max(0, Math.min(SL.length - 1, i));
+  const s = SL[cur];
+  $('pick').value = cur;
+  $('count').textContent = s.n + ' / ' + SL.length;
+  $('prev').disabled = cur === 0; $('next').disabled = cur === SL.length - 1;
+  const img = $('slideImg'); img.src = imgSrc(cur);
+  img.alt = 'Slide ' + s.n + ': ' + s.title + (s.purpose ? '. ' + s.purpose : '');
+  preload(cur + 1); preload(cur - 1);
+  $('goLive').style.display = s.live ? '' : 'none';
+  $('mLive').disabled = !s.live;
+  if (mode === 'live' && !s.live) mode = 'slide';
+  if (opts.live && s.live) mode = 'live';
+  render();
+}
+function render() {
+  $('vSlide').classList.toggle('on', mode === 'slide');
+  $('vLive').classList.toggle('on', mode === 'live');
+  $('mSlide').setAttribute('aria-pressed', mode === 'slide');
+  $('mLive').setAttribute('aria-pressed', mode === 'live');
+  setHash();
+  if (mode === 'live') { fillNotes(); if (liveFor !== SL[cur].id) setupLive(); else drawMarks(); }
+  else clearMarks();
+}
+function setMode(m) { if (m === 'live' && !SL[cur].live) return; mode = m; render(); }
+
+/* ---------------------------------------------------------------- notes */
+function fillNotes() {
+  const s = SL[cur];
+  $('nId').textContent = s.id; $('nTitle').textContent = s.title;
+  $('nPurpose').textContent = s.purpose || '';
+  $('nTags').innerHTML = s.tags ? '<b>Answers:</b> ' + esc(s.tags) : '';
+  const list = $('list'); list.innerHTML = '';
+  s.callouts.forEach(c => {
+    const li = document.createElement('li'); li.dataset.n = c.n;
+    li.innerHTML = '<span class="num">' + c.n + '</span><span class="ltxt"><b>' + esc(c.label) + '</b>' +
+      (c.badge ? '<span class="badge ' + c.badge + '">' + (c.badge === 'UPD' ? 'UPDATED' : c.badge) + '</span>' : '') +
+      ': ' + esc(c.desc) + '<span class="offnote" hidden>Not on screen right now: scroll, hover, or open the menu or tab it belongs to.</span></span>';
+    li.addEventListener('click', () => jump(c));
+    li.addEventListener('mouseenter', () => { hot = c.n; drawMarks(); });
+    li.addEventListener('mouseleave', () => { hot = null; drawMarks(); });
+    list.appendChild(li);
+  });
+}
+const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+function showMsg(t) { const m = $('msg'); m.textContent = t || ''; m.classList.toggle('on', !!t); }
+
+/* ---------------------------------------------------------------- live dashboard */
+// resolves on the next load event that delivers a complete dashboard document
+function dashLoaded() {
+  return new Promise(res => {
+    const h = () => {
+      try {
+        if (frame.contentWindow.location.pathname.endsWith(DASH) && frame.contentDocument.readyState === 'complete') { frame.removeEventListener('load', h); res(); }
+      } catch (e) {}
+    };
+    frame.addEventListener('load', h);
+  });
+}
+
+async function setupLive() {
+  const s = SL[cur], st = STEPS[s.id];
+  const run = ++RUN;
+  liveFor = s.id; hot = null;
+  showMsg('');
+  $('busyTxt').textContent = 'Setting up ' + s.id + ' in the live dashboard…';
+  $('busy').classList.add('on');
+  try {
+    try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+    if (!frame) {
+      frame = document.createElement('iframe');
+      frame.title = 'OneView dashboard (live)';
+      $('frameWrap').appendChild(frame);
+    }
+    const loaded = dashLoaded();
+    if (W) W.location.reload(); else frame.src = DASH;
+    await loaded;
+    if (run !== RUN) return;
+    W = frame.contentWindow;
+    try { await W.document.fonts.ready; } catch (e) {}
+    await sleep(1200);
+    const keep = { confirm: W.confirm, alert: W.alert };
+    W.confirm = () => true; W.alert = () => {};
+    try {
+      await st.setup(P);
+      await st.prep(P);
+      if (AFTER[s.id]) await AFTER[s.id](P);
+    } finally { if (W) { W.confirm = keep.confirm; W.alert = keep.alert; } }
+  } catch (e) {
+    if (e && e.message === 'cancelled') return;
+    if (run === RUN) showMsg('Part of this screen could not be set up automatically. The dashboard is open: use the notes to find each item.');
+    console.warn('walkthrough setup', s.id, e);
+  }
+  if (run !== RUN) return;
+  $('busy').classList.remove('on');
+  hookFrame();
+  drawMarks();
+}
+
+/* numbered markers drawn over the live dashboard (inside the iframe, never blocking clicks) */
+let hot = null, hooked = null, raf = 0;
+function hookFrame() {
+  if (!W || hooked === W.document) return;
+  hooked = W.document;
+  W.Function('(' + HELP.toString() + ')()')();
+  const sched = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawMarks(); }); };
+  W.document.addEventListener('scroll', sched, true);
+  W.addEventListener('resize', sched);
+}
+setInterval(() => { if (mode === 'live' && !$('busy').classList.contains('on')) drawMarks(); }, 700);
+
+function layer() {
+  const d = W.document;
+  let L = d.getElementById('wt-layer');
+  if (!L) {
+    L = d.createElement('div'); L.id = 'wt-layer';
+    L.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483000;';
+    d.body.appendChild(L);
+  }
+  return L;
+}
+function clearMarks() { try { if (W && W.document.getElementById('wt-layer')) W.document.getElementById('wt-layer').innerHTML = ''; } catch (e) {} }
+function drawMarks() {
+  if (!W || mode !== 'live' || liveFor !== SL[cur].id || !W.__R) return;
+  let L; try { L = layer(); } catch (e) { return; }
+  const vw = W.innerWidth, vh = W.innerHeight;
+  let html = '';
+  for (const c of SL[cur].callouts) {
+    let r = null; try { r = W.__Rc(c.el); } catch (e) {}
+    const seen = r && (r.w > 0 || r.h > 0) && r.x < vw && r.y < vh && r.x + r.w > 0 && r.y + r.h > 0;
+    const li = document.querySelector('#list li[data-n="' + c.n + '"]');
+    if (li) { li.classList.toggle('off', !seen); li.classList.toggle('hot', hot === c.n); li.querySelector('.offnote').hidden = !!seen; }
+    if (!seen || (!marksOn && hot !== c.n)) continue;
+    const isHot = hot === c.n;
+    const bx = Math.max(2, Math.min(vw - 24, r.x - 11)), by = Math.max(2, Math.min(vh - 24, r.y - 11));
+    html += '<div style="position:fixed;left:' + (r.x - 2) + 'px;top:' + (r.y - 2) + 'px;width:' + (r.w + 4) + 'px;height:' + (r.h + 4) +
+      'px;border:' + (isHot ? 3 : 2) + 'px solid #eb6834;border-radius:4px;' + (isHot ? 'background:rgba(235,104,52,.12);' : '') + '"></div>' +
+      '<div style="position:fixed;left:' + bx + 'px;top:' + by + 'px;min-width:22px;height:22px;padding:0 4px;background:#eb6834;color:#fff;font:700 12px Arial,sans-serif;display:flex;align-items:center;justify-content:center;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.3);' +
+      (isHot ? 'transform:scale(1.25);' : '') + '">' + c.n + '</div>';
+  }
+  L.innerHTML = html;
+}
+function jump(c) {
+  if (!W || !W.__first) return;
+  hot = c.n;
+  let e = null; try { e = W.__first(c.el); } catch (err) {}
+  if (e) e.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  drawMarks();
+  clearTimeout(jump.t); jump.t = setTimeout(() => { hot = null; drawMarks(); }, 2200);
+}
+
+/* ---------------------------------------------------------------- controls */
+$('prev').onclick = () => go(cur - 1);
+$('next').onclick = () => go(cur + 1);
+$('mSlide').onclick = () => setMode('slide');
+$('mLive').onclick = () => setMode('live');
+$('goLive').onclick = () => setMode('live');
+$('tBack').onclick = () => setMode('slide');
+$('tReset').onclick = () => { liveFor = null; setupLive(); };
+$('tMarks').onclick = () => { marksOn = !marksOn; $('tMarks').setAttribute('aria-pressed', marksOn); drawMarks(); };
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('select,input,textarea')) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'l' || e.key === 'L') setMode(mode === 'live' ? 'slide' : 'live');
+  else if ((e.key === 'm' || e.key === 'M') && mode === 'live') $('tMarks').click();
+});
+window.addEventListener('hashchange', () => { const h = slideFromHash(); if (h.i !== cur || h.live !== (mode === 'live')) { mode = h.live ? 'live' : mode; go(h.i, { live: h.live }); } });
+
+buildPicker();
+const h0 = slideFromHash();
+go(h0.i, { live: h0.live });
+</script>
+</body>
+</html>

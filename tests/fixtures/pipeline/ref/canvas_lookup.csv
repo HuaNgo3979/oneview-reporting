@@ -1,0 +1,4 @@
+canvas_id,canvas_name,source_files_present
+990001,Fixture welcome series,daily_email_data.xlsx; daily_sms_data.xlsx
+990002,Fixture 机场 airport promo,daily_push_data.xlsx
+990003,Fixture winback ≤ 30d,daily_email_data.xlsx

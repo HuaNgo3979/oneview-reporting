@@ -1,0 +1,7 @@
+canvas_id,canvas_name,source_files_present
+900000000001,Fixture Alpha - Launch,daily_push_data.xlsx
+900000000002,Fixture Beta - Reminder,"daily_email_data.xlsx, daily_push_data.xlsx"
+900000000003,Fixture Gamma - SMS,daily_sms_data.xlsx
+900000000004,,sample_hourly_push_data.xlsx
+900000004096,Fixture Delta - Tie,daily_email_data.xlsx
+900000000005,Fixture Alpha - Launch,daily_push_data.xlsx

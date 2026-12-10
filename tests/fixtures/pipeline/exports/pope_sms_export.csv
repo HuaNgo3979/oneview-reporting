@@ -1,0 +1,2 @@
+canvas_id,date(天),start date,end date,step id,step name,sms_request_cnt,sms_arriver_cnt,sms_arrive_contains_link_cnt,sms_link_click_cnt
+990001,2026-08-04 00:00:00,2026-08-01 00:00:00,2026-08-31 00:00:00,301,step_a,400,390,380,19

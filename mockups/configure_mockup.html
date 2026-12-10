@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DiDi Intranet — Configure Workflow (RPA)</title>
+<style>
+  :root{
+    --orange:#FF6D2E; --orange-d:#E9551A; --ink:#1d2230; --muted:#6b7280;
+    --line:#e7e9ee; --bg:#f4f5f8; --card:#ffffff; --green:#1f9d64; --amber:#d98a00; --red:#d0402c;
+    --sidebar:#131a2b;--surface:#ffffff;--th:#fafbfc;--line-soft:#f1f2f6;--tint:#fff2ea;--chip:#eef1f6;--code:#f4f5f8;--inputbd:#ccd0da;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  a{color:inherit;text-decoration:none}
+  .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+  .side{background:var(--sidebar);color:#c7cde0;padding:18px 14px;display:flex;flex-direction:column;gap:4px}
+  .brand{display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;font-size:18px;padding:6px 8px 16px}
+  .brand .dot{width:24px;height:24px;border-radius:7px;background:var(--orange);display:inline-block}
+  .side small{color:#7c85a3;padding:0 8px 10px;font-size:11px;letter-spacing:.4px;text-transform:uppercase}
+  .nav{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;font-size:14px;color:#aeb6d0}
+  .nav .ic{width:16px;text-align:center;opacity:.85}
+  .nav:hover{background:#1d2540;color:#fff}
+  .nav.active{background:var(--orange);color:#fff;font-weight:600}
+  .side .spacer{flex:1}
+  .side .me{display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid #232c47;margin-top:8px}
+  .avatar{width:30px;height:30px;border-radius:50%;background:#33406b;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+
+  .main{display:flex;flex-direction:column;min-width:0}
+  .top{background:var(--surface);border-bottom:1px solid var(--line);padding:14px 26px;display:flex;align-items:center;justify-content:space-between}
+  .crumb{font-size:12px;color:var(--muted)} .crumb b{color:var(--ink)}
+  .top h1{margin:2px 0 0;font-size:19px}
+  .btns{display:flex;gap:10px}
+  .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer}
+  .btn:hover{background:var(--th)}
+  .btn.pri{background:var(--orange);color:#fff;border-color:var(--orange)} .btn.pri:hover{background:var(--orange-d)}
+
+  .tabs{display:flex;gap:4px;padding:0 26px;background:var(--surface);border-bottom:1px solid var(--line)}
+  .tab{padding:12px 14px;font-size:13.5px;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer}
+  .tab.active{color:var(--orange-d);border-bottom-color:var(--orange);font-weight:600}
+
+  .wrap{padding:22px 26px;display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}
+  .flow{display:flex;flex-direction:column;gap:0}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px 18px;position:relative}
+  .connector{height:20px;width:2px;background:var(--line);margin:0 0 0 34px}
+  .shead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .num{width:30px;height:30px;border-radius:50%;background:var(--tint);color:var(--orange-d);font-weight:800;display:grid;place-items:center;border:1.5px solid #ffd6bf;font-size:14px}
+  .shead h3{margin:0;font-size:15px} .shead .sub{color:var(--muted);font-size:12px;margin-top:1px}
+  .shead .rt{margin-left:auto}
+  label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+  input.f,select.f{width:100%;padding:9px 11px;border:1px solid var(--inputbd);border-radius:8px;font-size:13.5px;background:var(--surface);color:var(--ink)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .chk{display:flex;align-items:center;gap:9px;font-size:13.5px;padding:7px 0}
+  .box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--inputbd);display:inline-grid;place-items:center;font-size:12px;color:#fff;background:var(--surface)}
+  .box.on{background:var(--orange);border-color:var(--orange)}
+  .tg{width:38px;height:21px;border-radius:999px;background:var(--orange);position:relative;display:inline-block}
+  .tg::after{content:"";position:absolute;top:2px;left:19px;width:17px;height:17px;border-radius:50%;background:var(--surface)}
+  .tg.off{background:#cfd3dc}.tg.off::after{left:2px}
+  .src{display:flex;align-items:center;gap:11px;padding:9px 11px;border:1px solid var(--line-soft);border-radius:9px;margin:7px 0;font-size:13.5px;background:var(--th)}
+  .grip{color:#c3c7d0;cursor:grab} .src .ch{margin-left:auto;color:var(--muted);font-size:12px}
+  .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--chip);color:#5b6472}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:13px}
+  .card h3{margin:0;padding:14px 16px;font-size:14px;border-bottom:1px solid var(--line)}
+  .card .body{padding:14px 16px}
+  .pipe{list-style:none;margin:0;padding:0}
+  .pipe li{display:flex;align-items:center;gap:10px;font-size:13px;padding:8px 0}
+  .pipe .d{width:9px;height:9px;border-radius:50%;background:var(--orange)}
+  .kv{display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--line-soft)}
+  .kv:last-child{border-bottom:0} .kv b{font-weight:600}
+  .note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+  .foot{grid-column:1/-1;color:var(--muted);font-size:11.5px;text-align:center;padding:6px 0 26px}
+  @media(max-width:960px){.wrap{grid-template-columns:1fr}.app{grid-template-columns:1fr}.side{display:none}.row2{grid-template-columns:1fr}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6e9f2;--muted:#9aa4bd;--line:#293252;--bg:#0e1424;--card:#161d30;--surface:#161d30;--th:#1c2438;--line-soft:#232c46;--tint:#2b2233;--chip:#232c46;--code:#1c2438;--inputbd:#3a4463;}}
+:root[data-theme="dark"]{--ink:#e6e9f2;--muted:#9aa4bd;--line:#293252;--bg:#0e1424;--card:#161d30;--surface:#161d30;--th:#1c2438;--line-soft:#232c46;--tint:#2b2233;--chip:#232c46;--code:#1c2438;--inputbd:#3a4463;}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="dot"></span> DiDi&nbsp;<span style="color:#7c85a3;font-weight:600">Intranet</span></div>
+    <small>DiDi Intranet · Marketing Ops</small>
+    <a class="nav" href="console_mockup.html"><span class="ic">🤖</span> RPA Console</a>
+    <a class="nav active" href="configure_mockup.html"><span class="ic">🛠</span> Create Workflow</a>
+    <a class="nav" href="transform_mockup.html"><span class="ic">🔀</span> Transform</a>
+    <a class="nav" href="logs_mockup.html"><span class="ic">📋</span> Logs</a>
+    <div class="spacer"></div>
+    <div class="me"><div class="avatar">DA</div><div><div style="color:#fff;font-size:13px;font-weight:600">Demo Analyst</div><div style="font-size:11px;color:#7c85a3">Data Analyst</div></div></div>
+  </aside>
+
+  <div class="main">
+    <div class="top">
+      <div>
+        <div class="crumb">RPA Console&nbsp; / &nbsp;<b>Create workflow</b></div>
+        <h1>Create workflow — “Data Collector Bot”</h1>
+      </div>
+      <div class="btns"><button class="btn">▶ Test run</button><button class="btn pri">Save workflow</button></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active">Create Workflow</div>
+      <div class="tab">Run history</div>
+    </div>
+
+    <div class="wrap">
+      <div class="flow">
+
+        <div class="step">
+          <div class="shead"><div class="num">1</div><div><h3>Trigger</h3><div class="sub">When the workflow starts</div></div><div class="rt"><span class="tg"></span></div></div>
+          <div class="row2" style="grid-template-columns:1fr 1fr 1fr">
+            <div><label class="f">Mode</label><select class="f"><option>Scheduled (daily)</option><option>Manual only</option><option selected>Scheduled + manual</option></select></div>
+            <div><label class="f">Run time</label><select class="f"><option>00:00</option><option>00:30</option><option>01:00</option><option>01:30</option><option>02:00</option><option>02:30</option><option>03:00</option><option>03:30</option><option>04:00</option><option>04:30</option><option>05:00</option><option>05:30</option><option>06:00</option><option>06:30</option><option selected>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option><option>22:30</option><option>23:00</option><option>23:30</option></select></div>
+            <div><label class="f">Time zone</label><select class="f">
+              <optgroup label="Australia">
+                <option selected>Australia/Sydney (AEST)</option>
+                <option>Australia/Melbourne (AEST)</option>
+                <option>Australia/Brisbane (AEST)</option>
+                <option>Australia/Adelaide (ACST)</option>
+                <option>Australia/Perth (AWST)</option>
+              </optgroup>
+              <optgroup label="New Zealand">
+                <option>Pacific/Auckland (NZST)</option>
+                <option>Pacific/Chatham (CHAST)</option>
+              </optgroup>
+            </select></div>
+          </div>
+        </div>
+        <div class="connector"></div>
+
+        <div class="step">
+          <div class="shead"><div class="num">2</div><div><h3>Authenticate</h3><div class="sub">Bot signs in to the source console (no API)</div></div></div>
+          <div class="row2">
+            <div><label class="f">Target console</label><select class="f"><option>POPE — Campaign Orchestration</option></select></div>
+            <div><label class="f">Credential</label><select class="f"><option>Vault: svc-rpa-analyst 🔒</option></select></div>
+          </div>
+          <div class="chk"><span class="box on">✓</span> Pause &amp; alert if MFA / login challenge appears (attended)</div>
+        </div>
+        <div class="connector"></div>
+
+        <div class="step">
+          <div class="shead"><div class="num">3</div><div><h3>Collect sources to export</h3><div class="sub">Bot clicks Export for each — drag to reorder</div></div><div class="rt"><span class="tag">5 selected</span></div></div>
+          <div class="src"><span class="grip">⋮⋮</span><span class="box on">✓</span> POPE — Email <span class="ch">last: 60,438 rows</span></div>
+          <div class="src"><span class="grip">⋮⋮</span><span class="box on">✓</span> POPE — Push <span class="ch">last: 23,350 rows</span></div>
+          <div class="src"><span class="grip">⋮⋮</span><span class="box on">✓</span> POPE — SMS <span class="ch">last: 7,581 rows</span></div>
+          <div class="src"><span class="grip">⋮⋮</span><span class="box on">✓</span> In-app Ads (Promo Zone) <span class="ch">last: 80,589 rows</span></div>
+          <div class="src"><span class="grip">⋮⋮</span><span class="box on">✓</span> Promo-code Redemptions <span class="ch">last: 6,295 rows</span></div>
+          <div class="src" style="opacity:.6"><span class="grip">⋮⋮</span><span class="box">&nbsp;</span> Paid-media (Google/Meta) <span class="ch">via auto-mailbox</span></div>
+        </div>
+        <div class="connector"></div>
+
+        <div class="step">
+          <div class="shead"><div class="num">4</div><div><h3>Validate</h3><div class="sub">Checks at entry — bad file is quarantined, not loaded</div></div></div>
+          <div class="chk"><span class="box on">✓</span> Verify header matches expected schema</div>
+          <div class="chk"><span class="box on">✓</span> Map each source's fields to the common schema (Cost/Spend → spend)</div>
+          <div class="chk"><span class="box on">✓</span> Quarantine &amp; alert on mismatch; deliver the rest</div>
+        </div>
+        <div class="connector"></div>
+
+        <div class="step">
+          <div class="shead"><div class="num">5</div><div><h3>Publish &amp; notify</h3><div class="sub">Deliver to Marketing — no manual send</div></div></div>
+          <div class="row2">
+            <div><label class="f">Destination folder</label><input class="f" value="SharePoint / MKT-Reports / {yyyy-mm-dd}"></div>
+            <div><label class="f">Notify</label><input class="f" value="Teams: #mkt-reporting"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="card">
+          <h3>Workflow summary</h3>
+          <div class="body">
+            <ul class="pipe">
+              <li><span class="d"></span> Trigger · daily 07:00</li>
+              <li><span class="d"></span> Login POPE (vault)</li>
+              <li><span class="d"></span> Export × 5 sources</li>
+              <li><span class="d"></span> Validate + map schema</li>
+              <li><span class="d"></span> Publish → MKT-Reports</li>
+              <li><span class="d"></span> Notify Teams</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Estimate</h3>
+          <div class="body">
+            <div class="kv"><span>Sources</span><b>5 active · 1 mailbox</b></div>
+            <div class="kv"><span>Avg runtime</span><b>~ 40 sec</b></div>
+            <div class="kv"><span>Analyst clicks</span><b>0 (exceptions only)</b></div>
+            <div class="kv"><span>Mode</span><b>Attended RPA</b></div>
+            <p class="note">Attended: the bot runs unattended on the happy path and pauses for a human only on login challenges or schema mismatches. This is the Phase-1 bridge before the Schema C API pipeline.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot">DiDi ANZ · Marketing Ops · Configure workflow (Schema B+ prototype) — mock intranet screen for design review</div>
+    </div>
+  </div>
+</div>
+
+<button id="themeBtn" onclick="tt()" title="Toggle theme" style="position:fixed;right:16px;bottom:16px;z-index:99;border:1px solid var(--line);background:var(--card);color:var(--ink);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,.18)">🌙</button>
+<script>function tt(){var r=document.documentElement,d=r.getAttribute("data-theme")==="dark";r.setAttribute("data-theme",d?"light":"dark");try{localStorage.setItem("didi-theme",d?"light":"dark")}catch(e){}sync()}
+function sync(){var t;try{t=localStorage.getItem("didi-theme")}catch(e){}if(t)document.documentElement.setAttribute("data-theme",t);var dark=(document.documentElement.getAttribute("data-theme")||((window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"))==="dark";var b=document.getElementById("themeBtn");if(b)b.textContent=dark?"☀️":"🌙"}sync();</script>
+</body>
+</html>

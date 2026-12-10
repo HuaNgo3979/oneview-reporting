@@ -1,0 +1,23 @@
+{
+  "_about": "Non-data knobs for oneview/build_data.py. Keys starting with '_' are notes. Every knob is explained in data/README.md (section 'Build knobs and demo constants'). The values reproduce the published dashboard exactly.",
+  "cities_tail": ["RoANZ", "Wellington", "Christchurch"],
+  "city_aliases": {"Christchurch City": "Christchurch"},
+  "city_display_names": {"RoANZ": "Other AU markets"},
+  "nz_cities": ["Wellington", "Christchurch City", "Christchurch"],
+  "null_resource_name": "null",
+  "c_tiebreak_modulus": 4096,
+  "serving_dup_demo_constant": 1204,
+  "pending_source_rows": 2,
+  "inapp_by_city_top_au": 6,
+  "promo_top_codes": 10,
+  "push_leader_size": 11,
+  "push_ctr_star_threshold": 3.5,
+  "push_aliases_file": "push_aliases.json",
+  "sms_week_bar_basis": "delivered",
+  "trend_weeks": 8,
+  "daily_ctr_null_when_zero_den": ["sms"],
+  "canvas_name_overrides": {
+    "368946291354": "[Comms] Ambassador A 1 Year Rider Benefit - 260713",
+    "804847925196": "[Comms] Ambassador B 1 Year Rider Benefit - 260703"
+  }
+}
