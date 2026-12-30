@@ -6,9 +6,15 @@ One view of campaign performance across email, push, SMS, in-app placements and 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)](https://www.python.org/downloads/)
 [![Licence](https://img.shields.io/github/license/HuaNgo3979/oneview-reporting?label=licence)](LICENSE)
 
-**[Live demo](https://oneview-deploy.vercel.app)** | **[Annotated walkthrough](https://oneview-deploy.vercel.app/walkthrough/)** | [Dashboard tour](docs/dashboard-tour.md) | [Architecture](docs/architecture.md) | [Requirements](docs/requirements.md) | [Reproduce](docs/reproduce.md) | [Timeline](docs/timeline.md)
+**[Live demo](https://oneview-deploy.vercel.app)** | **[Annotated walkthrough](https://oneview-deploy.vercel.app/walkthrough/)** | **[36-second video](docs/video/oneview-explainer.mp4)** | [Dashboard tour](docs/dashboard-tour.md) | [Architecture](docs/architecture.md) | [Requirements](docs/requirements.md) | [Reproduce](docs/reproduce.md) | [Timeline](docs/timeline.md)
 
 ![OneView Executive Overview: filter bar, campaign tags and the five-card Reach-to-Outcome funnel](docs/img/02-overview-funnel.png)
+
+<p align="center">
+  <a href="docs/video/oneview-explainer.mp4"><img src="docs/img/explainer-cover.png" width="320" alt="Play the 36-second explainer video. The still shows its last step: activities grouped with comparable peers, 92 of 568 verdicts change and 12 of 27 offers rise from Below."></a><br>
+  <b>Watch the 36-second explainer</b> (silent, with on-screen text): the problem, why this framework, and what changes.<br>
+  <sub>In the video, "12 of 27 offers" counts the offer activities that have their own peer group.</sub>
+</p>
 
 ## Overview
 
@@ -161,7 +167,7 @@ data/
   README.md                 file layouts, headers, SHA-256 hashes
 site/                       the published site: dashboard, guide, walkthrough, landing page
 mockups/                    static design mockups of the production RPA console
-docs/                       architecture, reproduce, requirements, timeline, dashboard tour, images
+docs/                       architecture, reproduce, requirements, timeline, dashboard tour, images, explainer video
 tests/                      118 unit tests (stdlib unittest)
 .github/workflows/ci.yml    tests, builds, checksums, a raw-data guard and the bot demo, on pushes to main and pull requests
 ```
