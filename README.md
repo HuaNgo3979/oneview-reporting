@@ -6,15 +6,17 @@ One view of campaign performance across email, push, SMS, in-app placements and 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)](https://www.python.org/downloads/)
 [![Licence](https://img.shields.io/github/license/HuaNgo3979/oneview-reporting?label=licence)](LICENSE)
 
-**[Live demo](https://oneview-deploy.vercel.app)** | **[Annotated walkthrough](https://oneview-deploy.vercel.app/walkthrough/)** | **[36-second video](docs/video/oneview-explainer.mp4)** | [Dashboard tour](docs/dashboard-tour.md) | [Architecture](docs/architecture.md) | [Requirements](docs/requirements.md) | [Reproduce](docs/reproduce.md) | [Timeline](docs/timeline.md)
+**[Live demo](https://oneview-deploy.vercel.app)** | **[Annotated walkthrough](https://oneview-deploy.vercel.app/walkthrough/)** | **[36-second explainer](#in-36-seconds)** | [Dashboard tour](docs/dashboard-tour.md) | [Architecture](docs/architecture.md) | [Requirements](docs/requirements.md) | [Reproduce](docs/reproduce.md) | [Timeline](docs/timeline.md)
 
 ![OneView Executive Overview: filter bar, campaign tags and the five-card Reach-to-Outcome funnel](docs/img/02-overview-funnel.png)
 
+## In 36 seconds
+
 <p align="center">
-  <a href="docs/video/oneview-explainer.mp4"><img src="docs/img/explainer-cover.png" width="320" alt="Play the 36-second explainer video. The still shows its last step: activities grouped with comparable peers, 92 of 568 verdicts change and 12 of 27 offers rise from Below."></a><br>
-  <b>Watch the 36-second explainer</b> (silent, with on-screen text): the problem, why this framework, and what changes.<br>
-  <sub>In the video, "12 of 27 offers" counts the offer activities that have their own peer group.</sub>
+  <img src="docs/video/oneview-explainer.gif" width="420" alt="Animated explainer in six steps. Problem: analysts export from each console and combine files by hand. Fairness: one pooled average flatters 50%-off offers and undervalues 10% offers and safety reminders. Why: Uber, Lyft and Grab share one lesson, standardise into one governed layer. Collect: a bot and a daily run build one long-form table. Compare: each activity is judged against comparable peers. Outcome: 92 of 568 verdicts change and 12 of 27 offers rise from Below.">
 </p>
+
+The problem, why the framework was built and what it changes. [Download the MP4](docs/video/oneview-explainer.mp4?raw=true) (3 MB, silent, with on-screen text) to pause or replay it. "12 of 27 offers" counts the offer activities that have their own peer group.
 
 ## Overview
 
